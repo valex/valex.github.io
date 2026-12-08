@@ -42,7 +42,7 @@ block content
             br
             br
             
-            p To demonstrate that functions are objects and that the function name serves as a pointer to the object, there's another way to define a function:
+            p To demonstrate that functions are objects and that the function name is a pointer to the object, there's another way to define a function:
             pre(class="bg-light")
                 code.
                     // not recommended
@@ -185,7 +185,7 @@ block content
             br
             br
             
-            p While arrow functions are concise in syntax, they're not suitable for several situations. They don't support the use of <code>arguments</code>, <code>super</code>, or <code>new.target</code>, and they can't be used as constructors. Moreover, function objects created with the arrow syntax lack a defined <code>prototype</code> property.
+            p While arrow functions are concise in syntax, they're not suitable for several situations. They don't support the use of <code>arguments</code>, <code>super</code>, or <code>new.target</code>, and they can't be used as constructors. Function objects created with the arrow syntax also lack a defined <code>prototype</code> property.
 
             br
             br
@@ -525,7 +525,7 @@ block content
             
             h2(id='declaration_vs_expression') Differences Between Function Declarations and Function Expressions
             
-            p <i>Function declarations</i> and <i>function expressions</i> are similar in many ways, but there is a crucial difference in how JavaScript engines handle them. <i>Function declarations</i> are loaded and available in the execution context before any code is executed, thanks to a process called <b><i>function declaration hoisting</i></b>. On the other hand, <i>function expressions</i> are not fully defined until the code execution reaches that line.
+            p <i>Function declarations</i> and <i>function expressions</i> are similar in many ways, but JavaScript engines handle them differently. <i>Function declarations</i> are loaded and available in the execution context before any code is executed, thanks to a process called <b><i>function declaration hoisting</i></b>. On the other hand, <i>function expressions</i> are not fully defined until the code execution reaches that line.
 
             p For example:
 
@@ -823,7 +823,7 @@ block content
             br
             br
 
-            p The <code>prototype</code> property is a crucial aspect of the ECMAScript core. It serves as the actual storage location for all instance methods of reference types. This means that methods like <code>toString()</code> and <code>valueOf()</code> are stored on the <code>prototype</code> and accessed from object instances. The <code>prototype</code> property plays a significant role in defining custom reference types and implementing inheritance. In ECMAScript 5, the <code>prototype</code> property is non-enumerable, which means it won't be discovered using a <code>for-in</code> loop.
+            p The <code>prototype</code> property is central to the ECMAScript core: it is the actual storage location for all instance methods of reference types. This means that methods like <code>toString()</code> and <code>valueOf()</code> are stored on the <code>prototype</code> and accessed from object instances. The <code>prototype</code> property is the basis for defining custom reference types and implementing inheritance. In ECMAScript 5, the <code>prototype</code> property is non-enumerable, which means it won't be discovered using a <code>for-in</code> loop.
 
             br
             br

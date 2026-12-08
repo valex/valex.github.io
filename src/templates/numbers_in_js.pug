@@ -202,7 +202,7 @@ block content
 
             hr
 
-            p(id="parseint") Due to the complexities of the <code>Number()</code> function when converting strings, the <code>parseInt()</code> function is usually a better choice, especially for dealing with <i>integers</i>. The <code>parseInt()</code> function carefully examines the string to determine if it matches a number pattern. It ignores any leading white spaces until it encounters the first non-white space character. If this first character is not a number, a minus sign, or a plus sign, <code>parseInt()</code> always returns <code>NaN</code>. This means that the empty string will return <code>NaN</code> (unlike <code>Number()</code>, which returns <code>0</code>).
+            p(id="parseint") The <code>Number()</code> function has complicated rules for converting strings, so the <code>parseInt()</code> function is usually a better choice, especially for dealing with <i>integers</i>. The <code>parseInt()</code> function carefully examines the string to determine if it matches a number pattern. It ignores any leading white spaces until it encounters the first non-white space character. If this first character is not a number, a minus sign, or a plus sign, <code>parseInt()</code> always returns <code>NaN</code>. This means that the empty string will return <code>NaN</code> (unlike <code>Number()</code>, which returns <code>0</code>).
 
             p On the other hand, if the first character is a number, plus, or minus sign, the conversion continues to the second character and goes on until it reaches the end of the string or encounters a non-numeric character. For example, "<code>1234blue</code>" is converted to <code>1234</code> because "<code>blue</code>" is completely ignored. Similarly, "<code>22.5</code>" will be converted to <code>22</code> because the decimal is not a valid integer character.
             
@@ -252,7 +252,7 @@ block content
 
             p Another difference in <code>parseFloat()</code> is that initial zeros are always ignored. This function will recognize any of the floating-point formats <a href="#floating_point">discussed earlier</a>, as well as the decimal format (leading zeros are always ignored). Hexadecimal numbers always become 0. Because <code>parseFloat()</code> parses only decimal values, there is no radix mode.
 
-            p Additionally, if the string represents a whole number (no decimal point or only a zero after the decimal point), <code>parseFloat()</code> returns an integer. Let's see some examples to illustrate these points:
+            p If the string represents a whole number (no decimal point or only a zero after the decimal point), <code>parseFloat()</code> returns an integer. Let's see some examples to illustrate these points:
 
             pre(class="bg-light")
                 code. 

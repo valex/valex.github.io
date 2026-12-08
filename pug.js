@@ -20,7 +20,7 @@ const pages = [
     
         "meta_description": "Learn how to safely terminate processes in Linux using kill, pkill, and killall. Understand the difference between SIGTERM, SIGKILL, and SIGHUP, and master best practices for managing processes like a pro",
         "meta_keywords": "linux process management, kill command linux, pkill, killall, sigterm, sigkill, linux signals, process termination, check process linux, systemctl stop",
-        "meta_title": "How to Safely Kill Processes in Linux — Complete Guide to Signals and Commands",
+        "meta_title": "How to Safely Kill Processes in Linux: Signals and Commands",
     
         "title": "Process Termination in Linux: How to Kill Processes the Right Way"
     },
@@ -140,7 +140,7 @@ const pages = [
     
         "meta_description": "Learn about JavaScript variables and their types: var, let, and const. Understand variable scoping, initialization, and best practices for improved code quality. Discover how to declare variables, handle global and block scopes, and ensure immutability with const.",
         "meta_keywords": "JavaScript variables, var, let, const, variable scoping, variable types, variable declaration, global scope, block scope, const correctness, variable immutability, code quality",
-        "meta_title": "JavaScript Variables: Understanding var, let, and const | Complete Guide and Best Practices",
+        "meta_title": "JavaScript Variables: Understanding var, let, and const",
     
         "title": "Variables in JavaScript"
     },
@@ -170,7 +170,7 @@ const pages = [
     
         "meta_description": "Explore the world of JavaScript strings in this comprehensive guide! Learn how to create, manipulate, and interpolate strings with ease. Discover the power of template literals and raw strings for better code efficiency.",
         "meta_keywords": "JavaScript strings, String data type, character literals, template literals, raw strings, string manipulation, interpolation, JavaScript guide, web development, programming, JavaScript syntax",
-        "meta_title": "Mastering JavaScript Strings: A Comprehensive Guide to Using and Manipulating Strings in JavaScript | Learn JavaScript Strings, Template Literals, and Raw Strings",
+        "meta_title": "JavaScript Strings: Template Literals, Raw Strings and Manipulation",
     
         "title": "Strings in JavaScript"
     },
@@ -178,8 +178,8 @@ const pages = [
         "slug": "fear_and_greed",
         "theme": "crypto",
     
-        "meta_description": "Explore the Fear and Greed Index in cryptocurrency trading with real-time insights. This article explains how the index is calculated, its significance in market sentiment, and trading strategies, featuring an SVG graph displaying the current index value.",
-        "meta_keywords": "Fear and Greed Index, cryptocurrency trading, market sentiment, trading strategies, cryptocurrency investing, market analysis, emotional trading, crypto market indicators, real-time index value",
+        "meta_description": "The crypto Fear and Greed Index from alternative.me: what goes into the daily 0-100 number, how to read extreme fear and extreme greed, with a live chart and history.",
+        "meta_keywords": "Fear and Greed Index, cryptocurrency trading, market sentiment, trading strategies, cryptocurrency investing, market analysis, emotional trading, crypto market indicators, real-time index value, alternative.me",
         "meta_title": "Understanding the Fear and Greed Index in Cryptocurrency Trading",
     
         "title": "Fear and Greed Index"
@@ -236,6 +236,18 @@ const pages = [
         "meta_title": "1 pfennig 1997, Germany, 3D View",
     
         "title": "1 pfennig 1997, Germany, 3D View",
+
+        "script_module": true
+    },
+    {
+        "slug": "random_walk_animation",
+        "theme": "math",
+
+        "meta_description": "A random walk is the running total of coin flips. Formulas for E[S_n] and Var(S_n), why the distance grows as √n, with an interactive chart.",
+        "meta_keywords": "random walk, simple symmetric random walk, drunkard's walk, stochastic process, coin flip, running total, mean, variance, expected value, square root of n, biased random walk, drift, probability, Karl Pearson, random walk animation",
+        "meta_title": "Random Walk: Definition, Formulas and Interactive Animation",
+
+        "title": "Random Walk",
 
         "script_module": true
     },

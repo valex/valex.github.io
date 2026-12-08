@@ -55,7 +55,7 @@ block content
                 code. 
                     &lt;script src="path/to/file.js"&gt;&lt;/script&gt;
 
-            p In this example, we are loading an external file called "<code>file.js</code>" into the webpage. The "<code>file.js</code>" file only needs to contain the JavaScript code that would typically be placed between the <code>&lt;script&gt;</code> and <code>&lt;/script&gt;</code> tags. Similar to <a href="#direct_embedding">inline JavaScript code</a>, the page processing pauses while the external file is being interpreted. Additionally, there is some time taken to download the external file from the server before it can be executed.
+            p In this example, we are loading an external file called "<code>file.js</code>" into the webpage. The "<code>file.js</code>" file only needs to contain the JavaScript code that would typically be placed between the <code>&lt;script&gt;</code> and <code>&lt;/script&gt;</code> tags. Similar to <a href="#direct_embedding">inline JavaScript code</a>, the page processing pauses while the external file is being interpreted. There is also some time taken to download the external file from the server before it can be executed.
         
             p It's important to remember that when using the <code>src</code> attribute in a <code>&lt;script&gt;</code> element, additional JavaScript code should not be placed between the <code>&lt;script&gt;</code> and <code>&lt;/script&gt;</code> tags. If both are included, the browser will download and execute the script file specified in the <code>src</code> attribute, while ignoring any inline code written between the <code>&lt;script&gt;</code> and <code>&lt;/script&gt;</code> tags.
         
@@ -151,7 +151,7 @@ block content
                     &lt;/body&gt;
                     &lt;/html&gt;
 
-            p In the code, the second script file may execute before the first one, so it's crucial that there are no dependencies between them. By using the "<code>async</code>" attribute, we indicate that the page doesn't have to wait for the script to be downloaded and executed before continuing to load. It also doesn't have to wait for another script to load and execute. Therefore, it's recommended that asynchronous scripts do not make changes to the page's structure while loading. 
+            p In the code, the second script file may execute before the first one, so the files must not depend on each other. By using the "<code>async</code>" attribute, we indicate that the page doesn't have to wait for the script to be downloaded and executed before continuing to load. It also doesn't have to wait for another script to load and execute. Therefore, it's recommended that asynchronous scripts do not make changes to the page's structure while loading. 
 
             p Asynchronous scripts are guaranteed to execute before the page's <code>load</code> event, but their execution may occur before or after the <code>DOMContentLoaded</code> event.
         

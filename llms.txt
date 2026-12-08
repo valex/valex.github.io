@@ -11,6 +11,7 @@ Every page below is a standalone HTML article or interactive demo. Primary langu
 - [Vector length or magnitude](https://valex.github.io/vector_length.html): Vector length or vector magnitude. How to calculate vector length and interactive animation.
 - [Unit vector](https://valex.github.io/unit_vector.html): Unit vector is a vector of length 1 (one)
 - [Cross product](https://valex.github.io/cross_product.html): Explore the concept of cross product in 3D vectors through an interactive animation. Understand how it produces a new vector perpendicular to the multiplied vectors, with trigonometric significance and the right-hand rule.
+- [Random Walk](https://valex.github.io/random_walk_animation.html): A random walk is the running total of coin flips. Formulas for E[S_n] and Var(S_n), why the distance grows as √n, with an interactive chart.
 - [Complex Numbers: An Introduction](https://valex.github.io/complex_numbers.html): Comprehensive guide to complex numbers: from imaginary unit i and complex plane to advanced operations. Learn algebraic, trigonometric, and exponential forms, Euler's formula, De Moivre's formula, and extracting roots with interactive D3.js visualizations.
 
 ## Math Books
@@ -49,4 +50,4 @@ Every page below is a standalone HTML article or interactive demo. Primary langu
 ## Crypto
 
 - [Crypto Price Forecast](https://valex.github.io/crypto_forecast.html): Interactive cryptocurrency price forecast visualization using stochastic modeling. View probabilistic price projections for BTCUSDT, ETHUSDT, and LTCUSDT with 95% prediction intervals, mean forecast paths, and real-time tooltips. Powered by D3.js.
-- [Fear and Greed Index](https://valex.github.io/fear_and_greed.html): Explore the Fear and Greed Index in cryptocurrency trading with real-time insights. This article explains how the index is calculated, its significance in market sentiment, and trading strategies, featuring an SVG graph displaying the current index value.
+- [Fear and Greed Index](https://valex.github.io/fear_and_greed.html): The crypto Fear and Greed Index from alternative.me: what goes into the daily 0-100 number, how to read extreme fear and extreme greed, with a live chart and history.

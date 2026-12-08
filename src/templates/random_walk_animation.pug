@@ -1,0 +1,63 @@
+extends basic.pug
+
+block scripts
+    script(async, src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js')
+    script(defer, src='https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js')
+
+block content
+
+    <div class="row">
+        <div class="col-sm-8">
+
+            <div id="svg_chart">
+                <button id="fullscreen-button" class="fullscreen-button" title="Fullscreen">
+
+                </button>
+            </div>
+
+            h2(id='what_is') What Is a Random Walk?
+
+            p A one-dimensional random walk is the running total of coin flips. Each flip adds $+1$ (heads) or $-1$ (tails) to the current position. If $X_i$ is the increment on flip $i$ and $S_n$ is the position after $n$ flips, the whole model is one short sum:
+
+            p(class="text-center my-3")
+                | $S_n = \sum\limits_{i=1}^{n} X_i, \qquad P(X_i = +1) = p, \quad P(X_i = -1) = 1-p$
+
+            p When $p = 1/2$ the coin is fair and the walk is called the simple symmetric random walk: it has no preferred direction. The chart above runs exactly this walk, and the zigzag line is $S_n$ drawn step by step. The name goes back to Karl Pearson, who published a two-dimensional version in Nature in 1905.
+
+            p Two numbers describe the walk: the mean and the variance of one step. The mean is $E[X_i] = p \cdot 1 + (1-p) \cdot (-1) = 2p-1$. Since $X_i^2 = 1$, the variance is $\mathrm{Var}(X_i) = E[X_i^2] - (E[X_i])^2 = 1 - (2p-1)^2 = 4p(1-p)$. The flips do not depend on each other, so after $n$ steps both numbers just multiply by $n$:
+
+            p(class="text-center my-3")
+                | $E[S_n] = (2p-1)\,n, \qquad \mathrm{Var}(S_n) = 4p(1-p)\,n$
+
+            p A fair coin gives zero mean, so the walk has no drift; its variance is $n$, and the typical distance from the origin grows as $\sqrt{n}$. Concretely, 100 steps put the walker about 10 units from the start, and 10,000 steps only about 100. That is why the chart zooms out as the path grows. Move the slider to $p = 0.75$ and the walk becomes biased: the mean position grows as $E[S_n] = 0.5n$, while the spread still grows only like $\sqrt{0.75\,n}$. Drift wins over spreading, and the line slides steadily upward.
+
+        </div>
+
+        <div class="col-sm-4">
+
+            <div class="card">
+                <div class="card-header">Parameters</div>
+                <div class="card-body">
+
+                    <div class="mb-3">
+                        <label for="p_up_range" class="form-label d-block">Probability of moving up: <span id="p_up_value">0.50</span></label>
+                        <input id="p_up_range" class="form-range" type="range" min="0" max="1" step="0.05" value="0.5">
+                    </div>
+
+                    <div class="mb-3 d-flex justify-content-between">
+                        <span>Step: <span id="rw_step">0</span></span>
+                        <span>y: <span id="rw_y">0</span></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button id="rw_pause" class="btn btn-sm btn-outline-secondary" type="button">Pause</button>
+                        <button id="rw_reset" class="btn btn-sm btn-outline-secondary" type="button">Reset</button>
+                    </div>
+
+                </div>
+            </div>
+
+            include see_also.pug
+
+        </div>
+    </div>

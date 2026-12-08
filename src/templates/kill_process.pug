@@ -4,7 +4,7 @@ block content
 
     <div class="row">
         <div class="col-sm-8">
-            p Managing processes is one of the core tasks in Linux system administration. Improper process termination can lead to data loss, system instability, or frozen applications. This guide will help you understand how to safely and effectively stop processes, what different termination signals mean, and how to follow best practices when doing so.
+            p Terminating a process in Linux is a one-line command until it goes wrong: SIGKILL can hit a database mid-write, and a pkill pattern matched too broadly takes out processes you meant to keep. The three main tools do different jobs. <code>kill</code> targets one PID, <code>pkill</code> matches names, <code>killall</code> stops every process of a program. The signals come first, then the commands.
 
             <div class="d-flex justify-content-between my-3">
                 <div class="toc">
@@ -124,7 +124,7 @@ block content
 
             h4 Special Signal: Checking if a Process Exists
             
-            p You can use a <i>“zero signal”</i> to check if a process is running — without killing it.
+            p You can use a <i>“zero signal”</i> to check if a process is running without killing it.
             pre(class="bg-light")
                 code.
                     > kill -0 PID
@@ -135,7 +135,7 @@ block content
                 <li><b>1</b> — the process does not exist or you lack permission.</li>
             </ul>
 
-            p 💡 <b>Pro tip</b>: <code>kill -0</code> does not send any signal — it only checks process existence and permissions!
+            p <b>Note</b>: <code>kill -0</code> does not send any signal; it only checks process existence and permissions!
 
             p Since the command itself doesn't print any output, you can check its result using the <code>echo $?</code> command, which displays the <i>exit status</i> of the <i>last executed command</i>, or use it <i>directly in a shell script</i> with conditional statements (<code>if/else</code>):
             pre(class="bg-light")
@@ -184,7 +184,7 @@ block content
 
             h3(id='killall') Using <code>killall</code>
 
-            p <code>killall</code> stops processes by <b>exact name only</b> — simple and safer when you know the exact program name.
+            p <code>killall</code> stops processes by <b>exact name only</b>, which is simpler and safer when you know the exact program name.
 
             pre(class="bg-light")
                 code.

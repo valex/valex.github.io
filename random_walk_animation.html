@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset=UTF-8>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A random walk is the running total of coin flips. Formulas for E[S_n] and Var(S_n), why the distance grows as √n, with an interactive chart.">
+<meta name="keywords" content="random walk, simple symmetric random walk, drunkard's walk, stochastic process, coin flip, running total, mean, variance, expected value, square root of n, biased random walk, drift, probability, Karl Pearson, random walk animation"><title>Random Walk: Definition, Formulas and Interactive Animation</title>
+<link rel="describedby" href="/llms.txt"><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-gH2yIJqKdNHPEq0n4Mqa/HGKIhSkIHeL5AyhkYV8i59U5AR6csBvApHHNl/vI1Bx" crossorigin="anonymous">
+<script>MathJax = {
+   tex: {
+       inlineMath: [['$', '$'], ['\\(', '\\)']]
+   },
+   svg: {
+       fontCache: 'global'
+   }
+};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-A3rJD856KowSb7dwlZdYEkO39Gagi7vIsF0jrRAoQmDKKtQBHUuLZ9AsSv4jD4Xa" crossorigin="anonymous"></script><script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script><script type="module" src="./resources/js/random_walk_animation.js"></script><link rel="stylesheet" href="./resources/css/basic.css" >
+<link rel="stylesheet" href="./resources/css/random_walk_animation.css" >
+<script src="https://cdn.counter.dev/script.js" data-id="b0775af1-0d2d-4956-bf6a-2894dc0d0d57" data-utcoffset="3"></script>
+</head>
+<body>
+<div class="container-fluid"><header class="py-3 border-bottom">
+<div class="d-flex justify-content-between align-items-center">
+<a href="/" class="text-decoration-none text-dark">
+<span class="fw-bold fs-5">valex.github.io</span>
+</a>
+</div>
+</header><section class="text-center py-5">
+<h1 class="h4 d-flex justify-content-center align-items-center">Random Walk</h1>
+</section><div class="row">
+<div class="col-sm-8">
+<div id="svg_chart">
+<button id="fullscreen-button" class="fullscreen-button" title="Fullscreen">
+</button>
+</div><h2 id="what_is">What Is a Random Walk?</h2><p>A one-dimensional random walk is the running total of coin flips. Each flip adds $+1$ (heads) or $-1$ (tails) to the current position. If $X_i$ is the increment on flip $i$ and $S_n$ is the position after $n$ flips, the whole model is one short sum:</p><p class="text-center my-3">$S_n = \sum\limits_{i=1}^{n} X_i, \qquad P(X_i = +1) = p, \quad P(X_i = -1) = 1-p$</p><p>When $p = 1/2$ the coin is fair and the walk is called the simple symmetric random walk: it has no preferred direction. The chart above runs exactly this walk, and the zigzag line is $S_n$ drawn step by step. The name goes back to Karl Pearson, who published a two-dimensional version in Nature in 1905.</p><p>Two numbers describe the walk: the mean and the variance of one step. The mean is $E[X_i] = p \cdot 1 + (1-p) \cdot (-1) = 2p-1$. Since $X_i^2 = 1$, the variance is $\mathrm{Var}(X_i) = E[X_i^2] - (E[X_i])^2 = 1 - (2p-1)^2 = 4p(1-p)$. The flips do not depend on each other, so after $n$ steps both numbers just multiply by $n$:</p><p class="text-center my-3">$E[S_n] = (2p-1)\,n, \qquad \mathrm{Var}(S_n) = 4p(1-p)\,n$</p><p>A fair coin gives zero mean, so the walk has no drift; its variance is $n$, and the typical distance from the origin grows as $\sqrt{n}$. Concretely, 100 steps put the walker about 10 units from the start, and 10,000 steps only about 100. That is why the chart zooms out as the path grows. Move the slider to $p = 0.75$ and the walk becomes biased: the mean position grows as $E[S_n] = 0.5n$, while the spread still grows only like $\sqrt{0.75\,n}$. Drift wins over spreading, and the line slides steadily upward.</p></div>
+<div class="col-sm-4">
+<div class="card">
+<div class="card-header">Parameters</div>
+<div class="card-body">
+<div class="mb-3">
+<label for="p_up_range" class="form-label d-block">Probability of moving up: <span id="p_up_value">0.50</span></label>
+<input id="p_up_range" class="form-range" type="range" min="0" max="1" step="0.05" value="0.5">
+</div>
+<div class="mb-3 d-flex justify-content-between">
+<span>Step: <span id="rw_step">0</span></span>
+<span>y: <span id="rw_y">0</span></span>
+</div>
+<div class="d-flex gap-2">
+<button id="rw_pause" class="btn btn-sm btn-outline-secondary" type="button">Pause</button>
+<button id="rw_reset" class="btn btn-sm btn-outline-secondary" type="button">Reset</button>
+</div>
+</div>
+</div><div class="card"><div class="card-header">See also</div><div class="card-body"><div class="list-group"><a class="list-group-item list-group-item-action active" href="/random_walk_animation.html">Random Walk</a><a class="list-group-item list-group-item-action" href="/complex_numbers.html">Complex Numbers: An Introduction</a></div></div></div></div>
+</div></div> <!--end .container-fluid --><section>
+<footer class="text-white text-center" style="background-color: #0a4275;">
+<div class="p-3">
+<span>© <span id="copyright_year"></span> valex.github.io</span>
+<a href="/donate.html" rel="nofollow" class="donate-btn">
+<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z"/></svg>Donate</a>
+</div>
+<script>document.getElementById("copyright_year").textContent = new Date().getFullYear();</script>
+</footer>
+</section></body>
+</html>

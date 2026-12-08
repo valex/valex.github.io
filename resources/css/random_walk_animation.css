@@ -1,0 +1,77 @@
+/* Random walk animation */
+
+/* current position marker (start point — neutral gray).
+   The point diameter matches the line width: r = lineWidth / 2,
+   the line stroke-width is set from JS (options.lineWidth) */
+.walk-point {
+    fill: #6C757D;
+}
+
+/* last move was up */
+.point-up {
+    fill: #198754;
+}
+
+/* last move was down */
+.point-down {
+    fill: #DC3545;
+}
+
+/* path segments */
+.walk-line {
+    stroke: #0D6EFD;
+    stroke-linecap: round;
+}
+
+/* fullscreen mode (same pattern as the other chart pages) */
+#svg_chart {
+    position: relative;
+}
+
+#svg_chart:fullscreen {
+    background-color: #FFFFFF;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Vendor prefixes for fullscreen */
+#svg_chart:-webkit-full-screen { background-color: #FFFFFF; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+#svg_chart:-moz-full-screen { background-color: #FFFFFF; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+#svg_chart:-ms-fullscreen { background-color: #FFFFFF; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+
+.fullscreen-button {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid #dddddd;
+    border-radius: 4px;
+    padding: 2px 8px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease-in-out;
+}
+
+.fullscreen-button:hover {
+    background: #FFFFFF;
+    border-color: #bbbbbb;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.fullscreen-button svg {
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+    fill: #666666;
+    transition: fill 0.2s;
+}
+
+.fullscreen-button:hover svg {
+    fill: #333333;
+}
