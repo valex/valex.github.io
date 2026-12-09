@@ -17,7 +17,7 @@ block content
 
             h2(id='what_is') What Is a Random Walk?
 
-            p A one-dimensional random walk is the running total of coin flips. Each flip adds $+1$ (heads) or $-1$ (tails) to the current position. If $X_i$ is the increment on flip $i$ and $S_n$ is the position after $n$ flips, the whole model is one short sum:
+            p A one-dimensional random walk is a stochastic (random) process formed by successive summation of independent, identically distributed random variables. In its simplest version the starting value is $0$ and each step is one coin flip: heads adds $+1$ to the current position, tails $-1$. If $X_i$ is the increment on flip $i$ and $S_n$ is the position after $n$ flips, the whole model is one short sum:
 
             p(class="text-center my-3")
                 | $S_n = \sum\limits_{i=1}^{n} X_i, \qquad P(X_i = +1) = p, \quad P(X_i = -1) = 1-p$
@@ -42,6 +42,40 @@ block content
                     <div class="mb-3">
                         <label for="p_up_range" class="form-label d-block">Probability of moving up: <span id="p_up_value">0.50</span></label>
                         <input id="p_up_range" class="form-range" type="range" min="0" max="1" step="0.05" value="0.5">
+                    </div>
+
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm mb-0">
+                            <thead>
+                            <tr>
+                                <th></th>
+                                <th class="text-center">$X_i$</th>
+                                <th class="text-center">$S_n$</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr>
+                                <th class="text-nowrap">Step</th>
+                                <td class="text-center">–</td>
+                                <td class="text-center"><span id="rw_stat_step">0</span></td>
+                            </tr>
+                            <tr>
+                                <th>Expected</th>
+                                <td class="text-center">$E[X_i] =$ <span id="rw_x_mean">0.00</span></td>
+                                <td class="text-center">$E[S_n] =$ <span id="rw_s_mean">0.00</span></td>
+                            </tr>
+                            <tr>
+                                <th>Variance</th>
+                                <td class="text-center">$\mathrm{Var}(X_i) =$ <span id="rw_x_var">1.00</span></td>
+                                <td class="text-center">$\mathrm{Var}(S_n) =$ <span id="rw_s_var">0.00</span></td>
+                            </tr>
+                            <tr>
+                                <th>Std</th>
+                                <td class="text-center">$\sigma(X_i) =$ <span id="rw_x_std">1.00</span></td>
+                                <td class="text-center">$\sigma(S_n) =$ <span id="rw_s_std">0.00</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
                     </div>
 
                     <div class="mb-3 d-flex justify-content-between">

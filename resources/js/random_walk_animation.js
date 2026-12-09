@@ -121,6 +121,7 @@ class PAGE_APP {
             pUpRange.addEventListener('input', () => {
                 this.randomWalk.pUp = parseFloat(pUpRange.value);
                 this.updateProbabilityValue();
+                this.updateStatsTable();
             });
         }
 
@@ -542,7 +543,33 @@ class PAGE_APP {
         d3.select('#rw_step').text(this.randomWalk.step);
         d3.select('#rw_y').text(this.randomWalk.y);
 
+        this.updateStatsTable();
+
     } // end updateStatus()
+
+    // Theoretical statistics of one increment X_i and of the position S_n
+    // (updates on every step and on every probability slider change):
+    // E[X_i] = 2p - 1,  Var(X_i) = 4p(1-p),
+    // E[S_n] = (2p-1)n, Var(S_n) = 4p(1-p)n
+    updateStatsTable() {
+
+        const p = this.randomWalk.pUp;
+        const n = this.randomWalk.step;
+
+        const meanX = 2 * p - 1;
+        const varX = 4 * p * (1 - p);
+
+        d3.select('#rw_stat_step').text(n);
+
+        d3.select('#rw_x_mean').text(meanX.toFixed(2));
+        d3.select('#rw_x_var').text(varX.toFixed(2));
+        d3.select('#rw_x_std').text(Math.sqrt(varX).toFixed(2));
+
+        d3.select('#rw_s_mean').text((meanX * n).toFixed(2));
+        d3.select('#rw_s_var').text((varX * n).toFixed(2));
+        d3.select('#rw_s_std').text(Math.sqrt(varX * n).toFixed(2));
+
+    } // end updateStatsTable()
 
     updateProbabilityValue() {
 

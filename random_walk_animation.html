@@ -31,7 +31,7 @@
 <div id="svg_chart">
 <button id="fullscreen-button" class="fullscreen-button" title="Fullscreen">
 </button>
-</div><h2 id="what_is">What Is a Random Walk?</h2><p>A one-dimensional random walk is the running total of coin flips. Each flip adds $+1$ (heads) or $-1$ (tails) to the current position. If $X_i$ is the increment on flip $i$ and $S_n$ is the position after $n$ flips, the whole model is one short sum:</p><p class="text-center my-3">$S_n = \sum\limits_{i=1}^{n} X_i, \qquad P(X_i = +1) = p, \quad P(X_i = -1) = 1-p$</p><p>When $p = 1/2$ the coin is fair and the walk is called the simple symmetric random walk: it has no preferred direction. The chart above runs exactly this walk, and the zigzag line is $S_n$ drawn step by step. The name goes back to Karl Pearson, who published a two-dimensional version in Nature in 1905.</p><p>Two numbers describe the walk: the mean and the variance of one step. The mean is $E[X_i] = p \cdot 1 + (1-p) \cdot (-1) = 2p-1$. Since $X_i^2 = 1$, the variance is $\mathrm{Var}(X_i) = E[X_i^2] - (E[X_i])^2 = 1 - (2p-1)^2 = 4p(1-p)$. The flips do not depend on each other, so after $n$ steps both numbers just multiply by $n$:</p><p class="text-center my-3">$E[S_n] = (2p-1)\,n, \qquad \mathrm{Var}(S_n) = 4p(1-p)\,n$</p><p>A fair coin gives zero mean, so the walk has no drift; its variance is $n$, and the typical distance from the origin grows as $\sqrt{n}$. Concretely, 100 steps put the walker about 10 units from the start, and 10,000 steps only about 100. That is why the chart zooms out as the path grows. Move the slider to $p = 0.75$ and the walk becomes biased: the mean position grows as $E[S_n] = 0.5n$, while the spread still grows only like $\sqrt{0.75\,n}$. Drift wins over spreading, and the line slides steadily upward.</p></div>
+</div><h2 id="what_is">What Is a Random Walk?</h2><p>A one-dimensional random walk is a stochastic (random) process formed by successive summation of independent, identically distributed random variables. In its simplest version the starting value is $0$ and each step is one coin flip: heads adds $+1$ to the current position, tails $-1$. If $X_i$ is the increment on flip $i$ and $S_n$ is the position after $n$ flips, the whole model is one short sum:</p><p class="text-center my-3">$S_n = \sum\limits_{i=1}^{n} X_i, \qquad P(X_i = +1) = p, \quad P(X_i = -1) = 1-p$</p><p>When $p = 1/2$ the coin is fair and the walk is called the simple symmetric random walk: it has no preferred direction. The chart above runs exactly this walk, and the zigzag line is $S_n$ drawn step by step. The name goes back to Karl Pearson, who published a two-dimensional version in Nature in 1905.</p><p>Two numbers describe the walk: the mean and the variance of one step. The mean is $E[X_i] = p \cdot 1 + (1-p) \cdot (-1) = 2p-1$. Since $X_i^2 = 1$, the variance is $\mathrm{Var}(X_i) = E[X_i^2] - (E[X_i])^2 = 1 - (2p-1)^2 = 4p(1-p)$. The flips do not depend on each other, so after $n$ steps both numbers just multiply by $n$:</p><p class="text-center my-3">$E[S_n] = (2p-1)\,n, \qquad \mathrm{Var}(S_n) = 4p(1-p)\,n$</p><p>A fair coin gives zero mean, so the walk has no drift; its variance is $n$, and the typical distance from the origin grows as $\sqrt{n}$. Concretely, 100 steps put the walker about 10 units from the start, and 10,000 steps only about 100. That is why the chart zooms out as the path grows. Move the slider to $p = 0.75$ and the walk becomes biased: the mean position grows as $E[S_n] = 0.5n$, while the spread still grows only like $\sqrt{0.75\,n}$. Drift wins over spreading, and the line slides steadily upward.</p></div>
 <div class="col-sm-4">
 <div class="card">
 <div class="card-header">Parameters</div>
@@ -39,6 +39,39 @@
 <div class="mb-3">
 <label for="p_up_range" class="form-label d-block">Probability of moving up: <span id="p_up_value">0.50</span></label>
 <input id="p_up_range" class="form-range" type="range" min="0" max="1" step="0.05" value="0.5">
+</div>
+<div class="table-responsive mb-3">
+<table class="table table-sm mb-0">
+<thead>
+<tr>
+<th></th>
+<th class="text-center">$X_i$</th>
+<th class="text-center">$S_n$</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th class="text-nowrap">Step</th>
+<td class="text-center">–</td>
+<td class="text-center"><span id="rw_stat_step">0</span></td>
+</tr>
+<tr>
+<th>Expected</th>
+<td class="text-center">$E[X_i] =$ <span id="rw_x_mean">0.00</span></td>
+<td class="text-center">$E[S_n] =$ <span id="rw_s_mean">0.00</span></td>
+</tr>
+<tr>
+<th>Variance</th>
+<td class="text-center">$\mathrm{Var}(X_i) =$ <span id="rw_x_var">1.00</span></td>
+<td class="text-center">$\mathrm{Var}(S_n) =$ <span id="rw_s_var">0.00</span></td>
+</tr>
+<tr>
+<th>Std</th>
+<td class="text-center">$\sigma(X_i) =$ <span id="rw_x_std">1.00</span></td>
+<td class="text-center">$\sigma(S_n) =$ <span id="rw_s_std">0.00</span></td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="mb-3 d-flex justify-content-between">
 <span>Step: <span id="rw_step">0</span></span>
