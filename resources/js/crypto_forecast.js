@@ -517,7 +517,7 @@ class CryptoForecastApp{
             .attr('fill', '#999')
             .attr('font-size', '10px')
             .attr('text-anchor', 'end')
-            .text(`valex.github.io`);
+            .text(`bite.noscript.workers.dev`);
     }// end _drawLabels
 
     _drawTitle() {

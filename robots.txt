@@ -1,2 +1,2 @@
-Sitemap: https://valex.github.io/sitemap.xml
+Sitemap: https://bite.noscript.workers.dev/sitemap.xml
 
