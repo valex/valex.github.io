@@ -1,2 +1,2 @@
-Sitemap: https://bite.noscript.workers.dev/sitemap.xml
+Sitemap: https://byte.noscript.workers.dev/sitemap.xml
 

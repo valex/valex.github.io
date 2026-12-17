@@ -319,7 +319,7 @@ fs.writeFile('donate.html', content, function(){});
 
 
 // llms.txt — LLM/agent-friendly index of the site (see https://llmstxt.org)
-const SITE_URL = 'https://bite.noscript.workers.dev';
+const SITE_URL = 'https://byte.noscript.workers.dev';
 
 // theme -> human-readable category, in display order (mirrors index.html)
 const llmsCategories = [
@@ -336,7 +336,7 @@ const llmsCategories = [
 function buildLlmsTxt() {
     const lines = [];
 
-    lines.push('# bite.noscript.workers.dev');
+    lines.push('# byte.noscript.workers.dev');
     lines.push('');
     lines.push('> Personal technical site with concise, interactive articles and tools on programming (JavaScript, Python), Linux, math and vectors, cryptocurrency, GeoGuessing, and 3D coin models.');
     lines.push('');

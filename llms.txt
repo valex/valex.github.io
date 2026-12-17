@@ -1,4 +1,4 @@
-# bite.noscript.workers.dev
+# byte.noscript.workers.dev
 
 > Personal technical site with concise, interactive articles and tools on programming (JavaScript, Python), Linux, math and vectors, cryptocurrency, GeoGuessing, and 3D coin models.
 
@@ -6,48 +6,48 @@ Every page below is a standalone HTML article or interactive demo. Primary langu
 
 ## Interactive Math
 
-- [Vector addition](https://bite.noscript.workers.dev/vector_addition.html): Vector addition
-- [Vector subtraction](https://bite.noscript.workers.dev/vector_subtraction.html): Vector subtraction
-- [Vector length or magnitude](https://bite.noscript.workers.dev/vector_length.html): Vector length or vector magnitude. How to calculate vector length and interactive animation.
-- [Unit vector](https://bite.noscript.workers.dev/unit_vector.html): Unit vector is a vector of length 1 (one)
-- [Cross product](https://bite.noscript.workers.dev/cross_product.html): Explore the concept of cross product in 3D vectors through an interactive animation. Understand how it produces a new vector perpendicular to the multiplied vectors, with trigonometric significance and the right-hand rule.
-- [Random Walk](https://bite.noscript.workers.dev/random_walk_animation.html): A random walk is the running total of coin flips. Formulas for E[S_n] and Var(S_n), why the distance grows as √n, with an interactive chart.
-- [Complex Numbers: An Introduction](https://bite.noscript.workers.dev/complex_numbers.html): Comprehensive guide to complex numbers: from imaginary unit i and complex plane to advanced operations. Learn algebraic, trigonometric, and exponential forms, Euler's formula, De Moivre's formula, and extracting roots with interactive D3.js visualizations.
+- [Vector addition](https://byte.noscript.workers.dev/vector_addition.html): Vector addition
+- [Vector subtraction](https://byte.noscript.workers.dev/vector_subtraction.html): Vector subtraction
+- [Vector length or magnitude](https://byte.noscript.workers.dev/vector_length.html): Vector length or vector magnitude. How to calculate vector length and interactive animation.
+- [Unit vector](https://byte.noscript.workers.dev/unit_vector.html): Unit vector is a vector of length 1 (one)
+- [Cross product](https://byte.noscript.workers.dev/cross_product.html): Explore the concept of cross product in 3D vectors through an interactive animation. Understand how it produces a new vector perpendicular to the multiplied vectors, with trigonometric significance and the right-hand rule.
+- [Random Walk](https://byte.noscript.workers.dev/random_walk_animation.html): A random walk is the running total of coin flips. Formulas for E[S_n] and Var(S_n), why the distance grows as √n, with an interactive chart.
+- [Complex Numbers: An Introduction](https://byte.noscript.workers.dev/complex_numbers.html): Comprehensive guide to complex numbers: from imaginary unit i and complex plane to advanced operations. Learn algebraic, trigonometric, and exponential forms, Euler's formula, De Moivre's formula, and extracting roots with interactive D3.js visualizations.
 
 ## Math Books
 
-- [Schaum's Outline of Calculus, 3rd Edition (1990)](https://bite.noscript.workers.dev/schaums_calculus_ayres_1990.html): Complete table of contents of Schaum's Outline of Calculus (Ayres & Mendelson, 3rd ed., 1990) — all 76 chapters, book facts, and where to read or borrow the book.
+- [Schaum's Outline of Calculus, 3rd Edition (1990)](https://byte.noscript.workers.dev/schaums_calculus_ayres_1990.html): Complete table of contents of Schaum's Outline of Calculus (Ayres & Mendelson, 3rd ed., 1990) — all 76 chapters, book facts, and where to read or borrow the book.
 
 ## Linux
 
-- [Process Termination in Linux: How to Kill Processes the Right Way](https://bite.noscript.workers.dev/kill_process.html): Learn how to safely terminate processes in Linux using kill, pkill, and killall. Understand the difference between SIGTERM, SIGKILL, and SIGHUP, and master best practices for managing processes like a pro
-- [Finding PID in Linux: A Complete Beginner’s Guide](https://bite.noscript.workers.dev/pid_search.html): Learn how to find process IDs (PID) in Linux with simple commands like pgrep, pidof, ps, top, and htop. Step-by-step guide for beginners with practical examples and tips
+- [Process Termination in Linux: How to Kill Processes the Right Way](https://byte.noscript.workers.dev/kill_process.html): Learn how to safely terminate processes in Linux using kill, pkill, and killall. Understand the difference between SIGTERM, SIGKILL, and SIGHUP, and master best practices for managing processes like a pro
+- [Finding PID in Linux: A Complete Beginner’s Guide](https://byte.noscript.workers.dev/pid_search.html): Learn how to find process IDs (PID) in Linux with simple commands like pgrep, pidof, ps, top, and htop. Step-by-step guide for beginners with practical examples and tips
 
 ## Geo Guessing
 
-- [GeoGuessr Clue Map](https://bite.noscript.workers.dev/geoint_map.html): Improve your GeoGuessr game with our comprehensive training tool. Interactive world map featuring road signs, distance markers, and landmarks from different countries. Perfect for learning location-specific clues.
-- [Spanish vs Portuguese: Visual Language Clues](https://bite.noscript.workers.dev/spanish_vs_portuguese.html): A practical guide to visually distinguishing Spanish from Portuguese using street signs, public text, and common written patterns. Designed for language spotters and those engaged in geographic identification through visual clues
+- [GeoGuessr Clue Map](https://byte.noscript.workers.dev/geoint_map.html): Improve your GeoGuessr game with our comprehensive training tool. Interactive world map featuring road signs, distance markers, and landmarks from different countries. Perfect for learning location-specific clues.
+- [Spanish vs Portuguese: Visual Language Clues](https://byte.noscript.workers.dev/spanish_vs_portuguese.html): A practical guide to visually distinguishing Spanish from Portuguese using street signs, public text, and common written patterns. Designed for language spotters and those engaged in geographic identification through visual clues
 
 ## JavaScript
 
-- [DOM - Document Object Model](https://bite.noscript.workers.dev/dom.html): Learn the DOM tree, node types, and how to access, modify, create, and remove nodes with console examples you can follow along on a test page.
-- [Inserting JavaScript into an HTML page](https://bite.noscript.workers.dev/script_tag.html): Learn how to effectively include JavaScript in your web pages using the script-tag and understand the benefits of dynamically loading scripts. Explore techniques such as direct embedding and external file inclusion, along with the 'defer' and 'async' attributes. Discover the use of the link rel='subresource' tag to optimize resource loading, improve performance, and enhance the browsing experience.
-- [Variables in JavaScript](https://bite.noscript.workers.dev/variables_in_js.html): Learn about JavaScript variables and their types: var, let, and const. Understand variable scoping, initialization, and best practices for improved code quality. Discover how to declare variables, handle global and block scopes, and ensure immutability with const.
-- [Functions in JavaScript](https://bite.noscript.workers.dev/functions_javascript.html): Learn about JavaScript functions, including different syntax options, how arguments work, and the behavior of functions in ECMAScript. Explore examples and understand the nuances of defining and using functions in JavaScript
-- [Numbers in JavaScript](https://bite.noscript.workers.dev/numbers_in_js.html): Learn about the different types of numbers in JavaScript, including integers, floating-point numbers, NaN, and Infinity. Understand how to handle conversions and avoid common pitfalls with Number, parseInt, and parseFloat functions. Get insights into the complexities of JavaScript numbers and improve your coding precision.
-- [Strings in JavaScript](https://bite.noscript.workers.dev/strings_in_js.html): Explore the world of JavaScript strings in this comprehensive guide! Learn how to create, manipulate, and interpolate strings with ease. Discover the power of template literals and raw strings for better code efficiency.
+- [DOM - Document Object Model](https://byte.noscript.workers.dev/dom.html): Learn the DOM tree, node types, and how to access, modify, create, and remove nodes with console examples you can follow along on a test page.
+- [Inserting JavaScript into an HTML page](https://byte.noscript.workers.dev/script_tag.html): Learn how to effectively include JavaScript in your web pages using the script-tag and understand the benefits of dynamically loading scripts. Explore techniques such as direct embedding and external file inclusion, along with the 'defer' and 'async' attributes. Discover the use of the link rel='subresource' tag to optimize resource loading, improve performance, and enhance the browsing experience.
+- [Variables in JavaScript](https://byte.noscript.workers.dev/variables_in_js.html): Learn about JavaScript variables and their types: var, let, and const. Understand variable scoping, initialization, and best practices for improved code quality. Discover how to declare variables, handle global and block scopes, and ensure immutability with const.
+- [Functions in JavaScript](https://byte.noscript.workers.dev/functions_javascript.html): Learn about JavaScript functions, including different syntax options, how arguments work, and the behavior of functions in ECMAScript. Explore examples and understand the nuances of defining and using functions in JavaScript
+- [Numbers in JavaScript](https://byte.noscript.workers.dev/numbers_in_js.html): Learn about the different types of numbers in JavaScript, including integers, floating-point numbers, NaN, and Infinity. Understand how to handle conversions and avoid common pitfalls with Number, parseInt, and parseFloat functions. Get insights into the complexities of JavaScript numbers and improve your coding precision.
+- [Strings in JavaScript](https://byte.noscript.workers.dev/strings_in_js.html): Explore the world of JavaScript strings in this comprehensive guide! Learn how to create, manipulate, and interpolate strings with ease. Discover the power of template literals and raw strings for better code efficiency.
 
 ## Python
 
-- [How to create a Virtual Environment in Python](https://bite.noscript.workers.dev/virtual_environment.html): Learn about Python virtual environments, how to create them for project isolation, and manage dependencies using the requirements.txt file. Keep your projects up-to-date and conflict-free with virtual environments, ensuring reliable operations
+- [How to create a Virtual Environment in Python](https://byte.noscript.workers.dev/virtual_environment.html): Learn about Python virtual environments, how to create them for project isolation, and manage dependencies using the requirements.txt file. Keep your projects up-to-date and conflict-free with virtual environments, ensuring reliable operations
 
 ## 3D Coins
 
-- [10 kopiyok 2013, Ukraine, 3D View](https://bite.noscript.workers.dev/10_kopiyok_2013.html): Explore a 3D model of a 10 kopiyok coin from 2013, Ukraine. Get a detailed view of the coin's design and features
-- [5 francs 1940, France, 3D View](https://bite.noscript.workers.dev/5_francs_1940.html): Explore a virtual 3D model of the historical 5 francs coin from 1940, France. Immerse yourself in the world of numismatics, examining every detail and angle of this coin, which is a significant artifact of French history
-- [1 pfennig 1997, Germany, 3D View](https://bite.noscript.workers.dev/1_pfennig_1997.html): Explore a 3D model of a 1 pfennig coin from 1997, Germany. Get a detailed view of the coin's design and features
+- [10 kopiyok 2013, Ukraine, 3D View](https://byte.noscript.workers.dev/10_kopiyok_2013.html): Explore a 3D model of a 10 kopiyok coin from 2013, Ukraine. Get a detailed view of the coin's design and features
+- [5 francs 1940, France, 3D View](https://byte.noscript.workers.dev/5_francs_1940.html): Explore a virtual 3D model of the historical 5 francs coin from 1940, France. Immerse yourself in the world of numismatics, examining every detail and angle of this coin, which is a significant artifact of French history
+- [1 pfennig 1997, Germany, 3D View](https://byte.noscript.workers.dev/1_pfennig_1997.html): Explore a 3D model of a 1 pfennig coin from 1997, Germany. Get a detailed view of the coin's design and features
 
 ## Crypto
 
-- [Crypto Price Forecast](https://bite.noscript.workers.dev/crypto_forecast.html): Interactive cryptocurrency price forecast visualization using stochastic modeling. View probabilistic price projections for BTCUSDT, ETHUSDT, and LTCUSDT with 95% prediction intervals, mean forecast paths, and real-time tooltips. Powered by D3.js.
-- [Fear and Greed Index](https://bite.noscript.workers.dev/fear_and_greed.html): The crypto Fear and Greed Index from alternative.me: what goes into the daily 0-100 number, how to read extreme fear and extreme greed, with a live chart and history.
+- [Crypto Price Forecast](https://byte.noscript.workers.dev/crypto_forecast.html): Interactive cryptocurrency price forecast visualization using stochastic modeling. View probabilistic price projections for BTCUSDT, ETHUSDT, and LTCUSDT with 95% prediction intervals, mean forecast paths, and real-time tooltips. Powered by D3.js.
+- [Fear and Greed Index](https://byte.noscript.workers.dev/fear_and_greed.html): The crypto Fear and Greed Index from alternative.me: what goes into the daily 0-100 number, how to read extreme fear and extreme greed, with a live chart and history.
