@@ -37,7 +37,7 @@ cProfile.run("process_data()")
 
 numbers = np.arange(1_000_000)
 result = numbers * 2 + 1
-</code></pre><hr><h2 id="tip_4">4. Choose Data Structures Based on Operation Complexity</h2><p>Choose a data structure based on how you use it. Use sets or dictionaries for frequent membership checks instead of searching through a list.</p><pre class="bg-light my-3"><code># Slow for repeated lookups
+</code></pre><hr><h2 id="tip_4">4. Choose Data Structures Based on Operation Complexity</h2><p>Choose a data structure based on how you use it. Use sets or dictionaries for frequent membership checks instead of searching through a <code>list</code>.</p><pre class="bg-light my-3"><code># Slow for repeated lookups
 if user_id in user_ids_list:
     ...
 
@@ -45,7 +45,48 @@ if user_id in user_ids_list:
 user_ids = set(user_ids_list)
 if user_id in user_ids:
     ...
-</code></pre><br><br></div>
+</code></pre><hr><h2 id="tip_5">5. Prefer List Comprehensions to append() Loops</h2><p>When you need to build a <code>list</code>, a list comprehension is often faster than adding items one by one with <code>append()</code>. It also keeps the code shorter and easier to read.</p><pre class="bg-light my-3"><code># Instead of this
+result = []
+for x in range(1000):
+    result.append(x * 2)
+
+# Use this
+result = [x * 2 for x in range(1000)]
+</code></pre><hr><h2 id="tip_6">6. Avoid Repeated List Concatenation</h2><p>The <code>+</code> operator creates a new <code>list</code> and copies the elements from both operands. Doing this repeatedly in a loop can waste time and memory. Use <code>extend()</code> to add items to an existing <code>list</code>.</p><pre class="bg-light my-3"><code># Avoid
+result = []
+for chunk in chunks:
+    result = result + chunk
+
+# Use
+result = []
+for chunk in chunks:
+    result.extend(chunk)
+</code></pre><hr><h2 id="tip_7">7. Use deque for Queues</h2><p>Removing the first item from a <code>list</code> with <code>pop(0)</code> forces Python to move all the remaining items. A <code>deque</code> is designed for adding and removing items at either end, making it a better choice for queues.</p><pre class="bg-light my-3"><code>from collections import deque
+
+queue = deque([1, 2, 3])
+queue.append(4)
+queue.popleft()
+</code></pre><hr><h2 id="tip_8">8. Use Tuples for Fixed Collections, Not for Speed</h2><p>A tuple is a good choice when the contents of a collection should stay unchanged. Tuples can also serve as dictionary keys, provided all their elements are hashable.</p><p>Although iterating over a tuple can be slightly faster than iterating over a <code>list</code>, converting a <code>list</code> to a tuple just for this reason is rarely useful.</p><pre class="bg-light my-3"><code>point = (10, 20)
+
+locations = {
+    (10, 20): "Home",
+    (30, 40): "Office",
+}
+</code></pre><hr><h2 id="tip_9">9. Use array.array to Store Numbers in Less Memory</h2><p>A Python <code>list</code> stores references to Python objects. For large collections of numbers, this can take up much more memory than necessary. The <code>array</code> module stores numeric values in a compact block of memory.</p><pre class="bg-light my-3"><code>from array import array
+
+numbers = array("i", [10, 20, 30, 40])
+</code></pre><p>Choose the type code carefully. It determines the kind of values the array can hold and their size, which may vary between platforms.</p><hr><h2 id="tip_10">10. Avoid Python Loops Over Compact Numeric Arrays</h2><p>Storing numbers in less memory does not automatically make calculations faster. When Python accesses individual elements of an <code>array.array</code>, it still has to convert them into Python objects. For large numerical calculations, NumPy is usually a better choice because it performs operations in compiled code.</p><pre class="bg-light my-3"><code>import numpy as np
+
+numbers = np.arange(1_000_000)
+total = np.sum(numbers)
+</code></pre><hr><h2 id="tip_11">11. Cache Results of Expensive Calculations</h2><p>If a function is called repeatedly with the same arguments, there is no need to perform the same calculation every time. <code>functools.cache</code> stores previous results and returns them when the same arguments appear again.</p><pre class="bg-light my-3"><code>from functools import cache
+
+@cache
+def calculate(value):
+    return value ** 2
+</code></pre><p>Caching works best with relatively small, hashable arguments and expensive calculations. Avoid caching functions that take large <code>list</code>s as input. Converting a <code>list</code> into a tuple for use as a cache key can take more time than the calculation itself.</p><hr><h2 id="tip_12">12. Use Generators When You Don't Need All Results at Once</h2><p>A generator produces values one at a time instead of building a complete <code>list</code> in memory. This is useful when you only need a few results or want to stop processing as soon as a condition is met.</p><pre class="bg-light my-3"><code>numbers = (x * 2 for x in range(1_000_000))
+first = next(numbers)
+</code></pre><p>If you need all the results anyway, a list comprehension may be simpler and sometimes faster.</p><br><br></div>
 <div class="col-sm-4"><div class="card"><div class="card-header">See also</div><div class="card-body"><div class="list-group"><a class="list-group-item list-group-item-action active" href="/python_optimization.html">Top 100 Python Optimization Tips and Tricks</a><a class="list-group-item list-group-item-action" href="/virtual_environment.html">How to create a Virtual Environment in Python</a></div></div></div></div>
 </div></div> <!--end .container-fluid --><section>
 <footer class="text-white text-center" style="background-color: #0a4275;">
