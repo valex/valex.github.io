@@ -185,6 +185,16 @@ const pages = [
         "title": "Fear and Greed Index"
     },
     {
+        "slug": "python_optimization",
+        "theme": "python",
+
+        "meta_description": "A growing collection of practical Python optimization tips covering profiling with cProfile, time complexity of built-in operations, NumPy for numerical computations, and choosing the right data structures. Learn to write faster, more efficient Python code with real-world examples.",
+        "meta_keywords": "Python optimization, Python profiling, cProfile, Python time complexity, Python performance, NumPy arrays, Python data structures, set vs list Python, Python built-in operations, code optimization, Python tips, Python tricks, Python best practices, fast Python, Python guide",
+        "meta_title": "Python Optimization Tips: Profiling, Data Structures & Performance",
+
+        "title": "Top 100 Python Optimization Tips and Tricks"
+    },
+    {
         "slug": "virtual_environment",
         "theme": "python",
     

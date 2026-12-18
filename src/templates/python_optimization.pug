@@ -1,0 +1,76 @@
+extends basic.pug
+
+block content
+
+    <div class="row">
+        <div class="col-sm-8">
+
+            p 100 practical tips to help you write faster, cleaner, and more efficient Python code — from choosing the right data structures to mastering concurrency.
+
+            br
+            br
+
+            h2(id='tip_1') 1. Understand the Time Complexity of Built-in Operations
+
+            p Before choosing a data structure, check how much time its operations take. The <a href="https://docs.python.org/3/builtins/time-complexity.html" target="_blank">CPython Time Complexity reference</a> is a useful guide. For example, <code>x in list</code> takes <i>O(n)</i>, while <code>x in set</code> takes <i>O(1)</i> on average.
+
+            hr
+
+            h2(id='tip_2') 2. Profile First, Optimize Second
+
+            p Use tools like <code>cProfile</code> to find what actually slows down your code. Look for better algorithms and ways to store data before making small code changes.
+
+            p Micro-optimizations are small changes that make individual operations slightly faster, such as replacing one loop with another or changing how a method is called. They rarely help as much as fixing an inefficient algorithm.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import cProfile
+
+                    def process_data():
+                        return sum(x * 2 for x in range(1_000_000))
+
+                    cProfile.run("process_data()")
+
+            hr
+
+            h2(id='tip_3') 3. Use NumPy for Large Numerical Operations
+
+            p NumPy can process large arrays of numbers much faster than Python loops. It performs calculations in compiled code and stores values in a compact block of memory.
+
+            p It works well for arithmetic, sorting, filtering, statistics, and matrix operations. For small amounts of data, regular Python code can be faster because creating and processing a NumPy array has some overhead.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import numpy as np
+
+                    numbers = np.arange(1_000_000)
+                    result = numbers * 2 + 1
+
+            hr
+
+            h2(id='tip_4') 4. Choose Data Structures Based on Operation Complexity
+
+            p Choose a data structure based on how you use it. Use sets or dictionaries for frequent membership checks instead of searching through a list.
+
+            pre(class="bg-light my-3")
+                code. 
+                    # Slow for repeated lookups
+                    if user_id in user_ids_list:
+                        ...
+
+                    # Faster on average
+                    user_ids = set(user_ids_list)
+                    if user_id in user_ids:
+                        ...
+
+            br
+            br
+            
+        </div>
+
+        <div class="col-sm-4">
+
+            include see_also.pug
+            
+        </div>
+    </div>
