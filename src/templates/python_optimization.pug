@@ -243,21 +243,7 @@ block content
 
             hr
 
-            h2(id='tip_18') 18. Rebuild Dictionaries After Mass Deletions
-
-            p In CPython, deleting many dictionary entries does not always reduce the memory used by its internal table. If a dictionary becomes much smaller after mass deletions, rebuilding it can reduce its memory footprint.
-
-            pre(class="bg-light my-3")
-                code. 
-                    for key in keys_to_remove:
-                        data.pop(key, None)
-                    data = dict(data)
-
-            p Do this only when measurements show that the dictionary is using more memory than necessary. Rebuilding a dictionary after every deletion would add unnecessary work.
-
-            hr
-
-            h2(id='tip_19') 19. Protect Read-Modify-Write Operations on Shared Dictionaries
+            h2(id='tip_18') 18. Protect Read-Modify-Write Operations on Shared Dictionaries
 
             p The GIL does not make a sequence of dictionary operations atomic. If multiple threads update the same dictionary, protect read-modify-write operations with a lock to prevent lost updates.
 
@@ -273,6 +259,304 @@ block content
                             counts[key] = counts.get(key, 0) + 1
 
             p This is important when several threads share and update the same dictionary.
+
+            hr
+
+            h2(id='tip_19') 19. Specify Data Types When Reading Data
+
+            p Pandas often uses 64-bit types by default, even when your data needs less memory. Set data types with <code>dtype</code> when reading a CSV file. For example, use <code>int32</code> instead of <code>int64</code> when the values fit within its range. This can reduce memory usage, especially in large DataFrames.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    df = pd.read_csv(
+                        "data.csv",
+                        dtype={
+                            "age": "int8",
+                            "user_id": "int32",
+                            "price": "float32",
+                        }
+                    )
+
+            p Choose types carefully. Smaller types have limited ranges, and <code>float32</code> cannot represent every integer exactly above 2<sup>24</sup>. For money or other values that need exact precision, consider integer units such as cents.
+
+            hr
+
+            h2(id='tip_20') 20. Use category for Columns with Few Unique Values
+
+            p If a column contains many repeated strings but only a small number of unique values, convert it to the <code>category</code> type. Pandas stores the categories once and uses integer codes for individual rows. This can save a lot of memory and speed up some operations.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    df["status"] = df["status"].astype("category")
+
+            p This works best for columns with few unique values, such as status, country, or product type. It may use more memory when almost every value is different.
+
+            hr
+
+            h2(id='tip_21') 21. Read Only the Columns You Need
+
+            p Loading unnecessary columns wastes both time and memory. Use <code>usecols</code> to read only the data required for your task.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    df = pd.read_csv(
+                        "data.csv",
+                        usecols=["user_id", "age", "city"]
+                    )
+
+            p This is especially useful when working with wide CSV files containing many columns.
+
+            hr
+
+            h2(id='tip_22') 22. Process Large CSV Files in Chunks
+
+            p If a CSV file is too large to fit comfortably in memory, read it in smaller parts with <code>chunksize</code>. Pandas returns an iterator, allowing you to process one chunk at a time instead of loading the entire file.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    for chunk in pd.read_csv("large.csv", chunksize=100_000):
+                        process(chunk)
+
+            p This helps control memory usage, but only if you process and release each chunk instead of keeping all chunks in memory.
+
+            hr
+
+            h2(id='tip_23') 23. Use Vectorized Operations Instead of Row-by-Row Loops
+
+            p Python loops over DataFrame rows are usually much slower than Pandas operations that work on whole columns. Use vectorized expressions and built-in methods whenever possible.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    # Slow
+                    for i in range(len(df)):
+                        df.loc[i, "total"] = df.loc[i, "price"] * df.loc[i, "quantity"]
+
+                    # Faster
+                    df["total"] = df["price"] * df["quantity"]
+
+            p Vectorized operations reduce the amount of work done by the Python interpreter and often use optimized code underneath.
+
+            hr
+
+            h2(id='tip_24') 24. Prefer Built-in groupby() Aggregations
+
+            p Built-in aggregation methods such as <code>sum()</code>, <code>mean()</code>, and <code>count()</code> are usually faster than custom Python functions passed to <code>apply()</code> or <code>agg()</code>. Pandas can handle many built-in operations more efficiently.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    # Slower
+                    df.groupby("category")["price"].agg(lambda x: x.sum())
+
+                    # Faster
+                    df.groupby("category")["price"].sum()
+
+            p If you need several statistics, calculate them in one call rather than running separate <code>groupby</code> operations.
+
+            pre(class="bg-light my-3")
+                code. 
+                    df.groupby("category")["price"].agg(["sum", "mean", "min", "max"])
+
+            hr
+
+            h2(id='tip_25') 25. Use Parquet for Repeated Data Access
+
+            p CSV is convenient for exchanging data, but it is not always the best format for repeated analysis. Parquet stores data in a column-oriented format, supports compression, and preserves data types. It can also read selected columns without loading the entire dataset.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    df.to_parquet("data.parquet", index=False)
+                    df = pd.read_parquet(
+                        "data.parquet",
+                        columns=["user_id", "price"]
+                    )
+
+            p For large datasets that you read regularly, Parquet can reduce file size and loading time compared with CSV.
+
+            hr
+
+            h2(id='tip_26') 26. Check Memory Usage Before Optimizing a DataFrame
+
+            p Before changing data types or rewriting code, check how much memory your DataFrame actually uses. The <code>deep=True</code> option includes memory used by object-like values, such as strings, that may otherwise be undercounted.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    print(df.memory_usage(deep=True))
+                    print(df.memory_usage(deep=True).sum())
+
+            p You can also use <code>df.info(memory_usage='deep')</code> to get a quick overview. This helps identify which columns take up the most memory and where optimization may have the greatest effect.
+
+            hr
+
+            h2(id='tip_27') 27. Accumulate Chunk Results Instead of Keeping Every Intermediate Result
+
+            p When processing data in chunks, avoid storing every intermediate DataFrame if you only need a final result. Accumulate the values you need and combine them at the end.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    total = 0
+                    count = 0
+                    for chunk in pd.read_csv("large.csv", chunksize=100_000):
+                        total += chunk["price"].sum()
+                        count += chunk["price"].count()
+                    average = total / count
+
+            p Some calculations can be combined directly, such as sums and counts. For an average, keep the total sum and count rather than averaging the averages of individual chunks.
+
+            hr
+
+            h2(id='tip_28') 28. Try Numba for Custom GroupBy Calculations
+
+            p If a custom calculation inside <code>groupby()</code> is too slow, Numba may help. It compiles supported Python functions into machine code, reducing the overhead of running Python code repeatedly.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    def calculate_range(values):
+                        return values.max() - values.min()
+
+                    result = df.groupby("category")["price"].agg(
+                        calculate_range,
+                        engine="numba"
+                    )
+
+            p Numba works only with supported function patterns and operations. Compilation also takes time, so it is most useful when the calculation runs repeatedly or processes enough data to offset that cost.
+
+            hr
+
+            h2(id='tip_29') 29. Set an Index for Repeated Lookups
+
+            p If you frequently select rows by the same column, setting that column as the index can make lookups more efficient.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    df = df.set_index("user_id")
+                    user = df.loc[12345]
+
+            p Creating an index has its own cost, so this is most useful when you perform many lookups using the same key. For a one-time lookup, a boolean filter may be simpler.
+
+            hr
+
+            h2(id='tip_30') 30. Use Built-in Rolling Functions
+
+            p For rolling calculations, use Pandas methods such as <code>rolling().mean()</code> and <code>rolling().sum()</code> instead of passing a Python function to <code>rolling().apply()</code>. Built-in methods are generally much faster.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    df["moving_average"] = df["price"].rolling(100).mean()
+
+            p Use <code>apply()</code> only when you need a calculation that Pandas does not provide as a built-in method.
+
+            hr
+
+            h2(id='tip_31') 31. Avoid Repeated pd.concat() Calls
+
+            p Calling <code>pd.concat()</code> inside a loop repeatedly creates new DataFrames and copies data. This can become very slow as the amount of data grows. Collect the pieces first and concatenate them once.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    # Slower
+                    result = pd.DataFrame()
+                    for chunk in chunks:
+                        result = pd.concat([result, chunk])
+
+                    # Faster
+                    result = pd.concat(chunks, ignore_index=True)
+
+            p This is especially important when combining many small DataFrames.
+
+            hr
+
+            h2(id='tip_32') 32. Check Value Ranges Before Downcasting
+
+            p Changing a column to a smaller integer type can save memory, but only if all values fit within that type's range. Otherwise, values may overflow and become incorrect.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    print(df["age"].min(), df["age"].max())
+                    df["age"] = pd.to_numeric(
+                        df["age"],
+                        downcast="integer"
+                    )
+
+            p <code>pd.to_numeric()</code> with <code>downcast</code> can select a smaller type that fits the current values. Still, check the result and remember that future calculations or assignments can exceed the type's limits.
+
+            hr
+
+            h2(id='tip_33') 33. Use observed=True with Categorical Grouping
+
+            p When grouping by categorical columns, Pandas may include groups for category combinations that do not appear in the data. Setting <code>observed=True</code> keeps only combinations that actually occur.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    result = df.groupby(
+                        ["country", "status"],
+                        observed=True)["sales"].sum()
+
+            p This can reduce the number of groups and the size of the result, especially when grouping by multiple categorical columns. In Pandas 3.0, <code>observed=True</code> is the default.
+
+            hr
+
+            h2(id='tip_34') 34. Try the PyArrow Engine When Reading Large CSV Files
+
+            p Pandas supports different engines for reading CSV files. The PyArrow engine can be faster than the default C engine for some datasets, especially when reading large files.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    df = pd.read_csv(
+                        "large.csv",
+                        engine="pyarrow"
+                    )
+
+            p Performance depends on the file and the available system resources. PyArrow may also use more peak memory, so compare both engines with your own data.
+
+            hr
+
+            h2(id='tip_35') 35. Use .loc Instead of Chained Indexing
+
+            p Avoid chained indexing when modifying a DataFrame. Expressions such as <code>df['price'][mask] = 0</code> can behave unexpectedly, particularly with Pandas' Copy-on-Write model. Use <code>.loc</code> to select rows and columns in a single operation.
+
+            pre(class="bg-light my-3")
+                code. 
+                    import pandas as pd
+
+                    # Avoid
+                    df["price"][df["price"] < 0] = 0
+
+                    # Use
+                    df.loc[df["price"] < 0, "price"] = 0
+
+            p This makes it clear that you are modifying the original DataFrame and avoids chained-assignment problems.
 
             br
             br
