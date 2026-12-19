@@ -184,6 +184,96 @@ block content
 
             p If you need all the results anyway, a list comprehension may be simpler and sometimes faster.
 
+            hr
+
+            h2(id='tip_13') 13. Use isdisjoint() to Check for Common Elements
+
+            p If you only need to know whether two sets have any elements in common, use <code>isdisjoint()</code>. It stops as soon as it finds a match and does not create a new set. Unlike <code>bool(a &amp; b)</code>, it avoids building an intersection set that you don't need.
+
+            pre(class="bg-light my-3")
+                code. 
+                    if not users_a.isdisjoint(users_b):
+                        print("There are common users")
+
+            hr
+
+            h2(id='tip_14') 14. Use dict.items() When You Need Keys and Values
+
+            p When you need both keys and values, iterate over <code>dict.items()</code> instead of looping through the keys and looking up each value separately. It returns a view of the dictionary, not a copy.
+
+            pre(class="bg-light my-3")
+                code. 
+                    for key, value in data.items():
+                        process(key, value)
+
+            hr
+
+            h2(id='tip_15') 15. Use Counter to Count Items
+
+            p The <code>Counter</code> class makes it easy to count how often each item appears in an iterable. It also has an optimized implementation, which can make it faster than updating counts in a Python loop.
+
+            pre(class="bg-light my-3")
+                code. 
+                    from collections import Counter
+
+                    words = ["apple", "banana", "apple", "orange"]
+                    counts = Counter(words)
+
+            hr
+
+            h2(id='tip_16') 16. Use set() for Simple Deduplication
+
+            p If you only need unique elements and their original order does not matter, pass the iterable directly to <code>set()</code>. This is simpler and can be faster than building a set with a comprehension.
+
+            pre(class="bg-light my-3")
+                code. 
+                    unique_ids = set(user_ids)
+
+            hr
+
+            h2(id='tip_17') 17. Remove Duplicates Without Losing Order
+
+            p A dictionary keeps keys in their insertion order. You can use this behavior to remove duplicates while keeping the first occurrence of each item.
+
+            pre(class="bg-light my-3")
+                code. 
+                    unique_ids = list(dict.fromkeys(user_ids))
+
+            p This works in Python 3.7 and later, where dictionary insertion order is guaranteed.
+
+            hr
+
+            h2(id='tip_18') 18. Rebuild Dictionaries After Mass Deletions
+
+            p In CPython, deleting many dictionary entries does not always reduce the memory used by its internal table. If a dictionary becomes much smaller after mass deletions, rebuilding it can reduce its memory footprint.
+
+            pre(class="bg-light my-3")
+                code. 
+                    for key in keys_to_remove:
+                        data.pop(key, None)
+                    data = dict(data)
+
+            p Do this only when measurements show that the dictionary is using more memory than necessary. Rebuilding a dictionary after every deletion would add unnecessary work.
+
+            hr
+
+            h2(id='tip_19') 19. Protect Read-Modify-Write Operations on Shared Dictionaries
+
+            p The GIL does not make a sequence of dictionary operations atomic. If multiple threads update the same dictionary, protect read-modify-write operations with a lock to prevent lost updates.
+
+            pre(class="bg-light my-3")
+                code. 
+                    from threading import Lock
+
+                    lock = Lock()
+                    counts = {}
+
+                    def increment(key):
+                        with lock:
+                            counts[key] = counts.get(key, 0) + 1
+
+            p This is important when several threads share and update the same dictionary.
+
             br
             br
             

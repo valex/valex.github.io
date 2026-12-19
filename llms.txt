@@ -39,7 +39,7 @@ Every page below is a standalone HTML article or interactive demo. Primary langu
 
 ## Python
 
-- [Top 100 Python Optimization Tips and Tricks](https://byte.noscript.workers.dev/python_optimization.html): A growing collection of practical Python optimization tips covering profiling with cProfile, time complexity of built-in operations, NumPy for numerical computations, and choosing the right data structures. Learn to write faster, more efficient Python code with real-world examples.
+- [Top 100 Python Optimization Tips and Tricks](https://byte.noscript.workers.dev/python_optimization.html): 19 practical Python optimization tips covering profiling with cProfile, choosing the right data structures (list, set, dict, deque, tuple), NumPy for numerical operations, generators, caching with functools.cache, deduplication techniques, and thread-safe dictionary operations.
 - [How to create a Virtual Environment in Python](https://byte.noscript.workers.dev/virtual_environment.html): Learn about Python virtual environments, how to create them for project isolation, and manage dependencies using the requirements.txt file. Keep your projects up-to-date and conflict-free with virtual environments, ensuring reliable operations
 
 ## 3D Coins

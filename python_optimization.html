@@ -2,8 +2,8 @@
 <head>
 <meta charset=UTF-8>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="A growing collection of practical Python optimization tips covering profiling with cProfile, time complexity of built-in operations, NumPy for numerical computations, and choosing the right data structures. Learn to write faster, more efficient Python code with real-world examples.">
-<meta name="keywords" content="Python optimization, Python profiling, cProfile, Python time complexity, Python performance, NumPy arrays, Python data structures, set vs list Python, Python built-in operations, code optimization, Python tips, Python tricks, Python best practices, fast Python, Python guide"><title>Python Optimization Tips: Profiling, Data Structures &amp; Performance</title>
+<meta name="description" content="19 practical Python optimization tips covering profiling with cProfile, choosing the right data structures (list, set, dict, deque, tuple), NumPy for numerical operations, generators, caching with functools.cache, deduplication techniques, and thread-safe dictionary operations.">
+<meta name="keywords" content="Python optimization, Python profiling, cProfile, Python time complexity, Python data structures, list vs set vs dict, deque, tuple, array.array, NumPy arrays, list comprehension, generators, functools.cache, Counter, isdisjoint, dict.items, deduplication, remove duplicates Python, thread safety Python, GIL, Python performance, Python best practices, Python tips"><title>Python Optimization Guide: Data Structures, Profiling &amp; Performance</title>
 <link rel="describedby" href="/llms.txt"><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-gH2yIJqKdNHPEq0n4Mqa/HGKIhSkIHeL5AyhkYV8i59U5AR6csBvApHHNl/vI1Bx" crossorigin="anonymous">
 <script>MathJax = {
    tex: {
@@ -86,7 +86,28 @@ def calculate(value):
     return value ** 2
 </code></pre><p>Caching works best with relatively small, hashable arguments and expensive calculations. Avoid caching functions that take large <code>list</code>s as input. Converting a <code>list</code> into a tuple for use as a cache key can take more time than the calculation itself.</p><hr><h2 id="tip_12">12. Use Generators When You Don't Need All Results at Once</h2><p>A generator produces values one at a time instead of building a complete <code>list</code> in memory. This is useful when you only need a few results or want to stop processing as soon as a condition is met.</p><pre class="bg-light my-3"><code>numbers = (x * 2 for x in range(1_000_000))
 first = next(numbers)
-</code></pre><p>If you need all the results anyway, a list comprehension may be simpler and sometimes faster.</p><br><br></div>
+</code></pre><p>If you need all the results anyway, a list comprehension may be simpler and sometimes faster.</p><hr><h2 id="tip_13">13. Use isdisjoint() to Check for Common Elements</h2><p>If you only need to know whether two sets have any elements in common, use <code>isdisjoint()</code>. It stops as soon as it finds a match and does not create a new set. Unlike <code>bool(a &amp; b)</code>, it avoids building an intersection set that you don't need.</p><pre class="bg-light my-3"><code>if not users_a.isdisjoint(users_b):
+    print("There are common users")
+</code></pre><hr><h2 id="tip_14">14. Use dict.items() When You Need Keys and Values</h2><p>When you need both keys and values, iterate over <code>dict.items()</code> instead of looping through the keys and looking up each value separately. It returns a view of the dictionary, not a copy.</p><pre class="bg-light my-3"><code>for key, value in data.items():
+    process(key, value)
+</code></pre><hr><h2 id="tip_15">15. Use Counter to Count Items</h2><p>The <code>Counter</code> class makes it easy to count how often each item appears in an iterable. It also has an optimized implementation, which can make it faster than updating counts in a Python loop.</p><pre class="bg-light my-3"><code>from collections import Counter
+
+words = ["apple", "banana", "apple", "orange"]
+counts = Counter(words)
+</code></pre><hr><h2 id="tip_16">16. Use set() for Simple Deduplication</h2><p>If you only need unique elements and their original order does not matter, pass the iterable directly to <code>set()</code>. This is simpler and can be faster than building a set with a comprehension.</p><pre class="bg-light my-3"><code>unique_ids = set(user_ids)
+</code></pre><hr><h2 id="tip_17">17. Remove Duplicates Without Losing Order</h2><p>A dictionary keeps keys in their insertion order. You can use this behavior to remove duplicates while keeping the first occurrence of each item.</p><pre class="bg-light my-3"><code>unique_ids = list(dict.fromkeys(user_ids))
+</code></pre><p>This works in Python 3.7 and later, where dictionary insertion order is guaranteed.</p><hr><h2 id="tip_18">18. Rebuild Dictionaries After Mass Deletions</h2><p>In CPython, deleting many dictionary entries does not always reduce the memory used by its internal table. If a dictionary becomes much smaller after mass deletions, rebuilding it can reduce its memory footprint.</p><pre class="bg-light my-3"><code>for key in keys_to_remove:
+    data.pop(key, None)
+data = dict(data)
+</code></pre><p>Do this only when measurements show that the dictionary is using more memory than necessary. Rebuilding a dictionary after every deletion would add unnecessary work.</p><hr><h2 id="tip_19">19. Protect Read-Modify-Write Operations on Shared Dictionaries</h2><p>The GIL does not make a sequence of dictionary operations atomic. If multiple threads update the same dictionary, protect read-modify-write operations with a lock to prevent lost updates.</p><pre class="bg-light my-3"><code>from threading import Lock
+
+lock = Lock()
+counts = {}
+
+def increment(key):
+    with lock:
+        counts[key] = counts.get(key, 0) + 1
+</code></pre><p>This is important when several threads share and update the same dictionary.</p><br><br></div>
 <div class="col-sm-4"><div class="card"><div class="card-header">See also</div><div class="card-body"><div class="list-group"><a class="list-group-item list-group-item-action active" href="/python_optimization.html">Top 100 Python Optimization Tips and Tricks</a><a class="list-group-item list-group-item-action" href="/virtual_environment.html">How to create a Virtual Environment in Python</a></div></div></div></div>
 </div></div> <!--end .container-fluid --><section>
 <footer class="text-white text-center" style="background-color: #0a4275;">
