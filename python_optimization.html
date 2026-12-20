@@ -2,8 +2,8 @@
 <head>
 <meta charset=UTF-8>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="100 practical Python optimization tips covering profiling with cProfile and timeit, data structures, the memory model and leak detection, generators and data pipelines, strings and text, faster loops, NumPy and Pandas performance, file management, SQLite tuning, JSON and CSV handling, and Python 3.14/3.15 features such as the free-threaded build and lazy imports.">
-<meta name="keywords" content="Python optimization, Python profiling, cProfile, timeit, Python data structures, list vs set vs dict, deque, tuple, NumPy arrays, Pandas optimization, DataFrame memory, vectorized operations, groupby, Parquet, Python file I/O, shutil.move, os.rename, os.replace, atomic file write, shutil.rmtree, onexc, gzip compression, SQLite optimization, WAL mode, PRAGMA, executemany, parameterized queries, CREATE INDEX, EXPLAIN QUERY PLAN, VACUUM, in-memory database, str.join, f-strings, re.compile, str.translate, enumerate, zip strict, any, all, bisect, insort, heapq, nlargest, recursion to iteration, unit test memory, json.dumps separators, custom JSONEncoder, csv.Sniffer, CSV dialect, DictReader, csv to json, ETL pipeline, asyncio, ProcessPoolExecutor, ThreadPoolExecutor, itertools.chain, statistics.fmean, datetime.fromisoformat, os.scandir, __slots__, dataclass slots, frozen dataclass, defaultdict, functools.cache, generators, list comprehension, Python memory model, reference counting, sys.getrefcount, sys.intern, string interning, gc.set_threshold, gc.disable, gc.get_objects, gc.callbacks, tracemalloc, memory leak detection, memory_profiler, pympler, asizeof, objgraph, weakref, __del__, context manager, struct.Struct, upgrade Python version, free-threaded Python, PEP 779, python3.14t, PYTHON_GIL, lazy imports, PEP 810, PYTHON_LAZY_IMPORTS, Python 3.14 performance, Python 3.15 performance, Python performance, Python best practices"><title>Python Optimization Tips: Profiling, Pandas, File I/O &amp; SQLite</title>
+<meta name="description" content="100 practical Python optimization tips covering profiling with cProfile and timeit, data structures, the memory model and leak detection, generators and data pipelines, strings and text, faster loops, dispatch tables, NumPy and Pandas performance, file management, SQLite tuning, JSON and CSV handling, and Python 3.14/3.15 features such as the free-threaded build and lazy imports, and deferred annotations.">
+<meta name="keywords" content="Python optimization, Python profiling, cProfile, timeit, Python data structures, list vs set vs dict, deque, tuple, array.array, NumPy arrays, Pandas optimization, DataFrame memory, vectorized operations, groupby, Parquet, Python file I/O, shutil.move, os.rename, os.replace, atomic file write, shutil.rmtree, onexc, gzip compression, SQLite optimization, WAL mode, PRAGMA, executemany, parameterized queries, CREATE INDEX, EXPLAIN QUERY PLAN, VACUUM, in-memory database, str.join, f-strings, re.compile, str.translate, enumerate, zip strict, any, all, bisect, insort, heapq, nlargest, recursion to iteration, unit test memory, dispatch table, if elif chain, json.dumps separators, custom JSONEncoder, csv.Sniffer, CSV dialect, DictReader, csv to json, ETL pipeline, asyncio, ProcessPoolExecutor, ThreadPoolExecutor, itertools.chain, statistics.fmean, datetime.fromisoformat, os.scandir, __slots__, dataclass slots, frozen dataclass, defaultdict, functools.cache, generators, list comprehension, Python memory model, reference counting, sys.getrefcount, map() with built-ins, gc.set_threshold, gc.disable, gc.get_objects, gc.get_referrers, tracemalloc, memory leak detection, memory_profiler, pympler, asizeof, deferred annotations, PEP 649, annotationlib, weakref, __del__, context manager, struct.Struct, upgrade Python version, free-threaded Python, PEP 779, python3.14t, PYTHON_GIL, sys._is_gil_enabled, lazy imports, PEP 810, PYTHON_LAZY_IMPORTS, Python 3.14 performance, Python 3.15 performance, Python performance, Python best practices"><title>Python Optimization Tips: Profiling, Pandas, File I/O &amp; SQLite</title>
 <link rel="describedby" href="/llms.txt"><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-gH2yIJqKdNHPEq0n4Mqa/HGKIhSkIHeL5AyhkYV8i59U5AR6csBvApHHNl/vI1Bx" crossorigin="anonymous">
 <script>MathJax = {
    tex: {
@@ -27,7 +27,70 @@
 </header><section class="text-center py-5">
 <h1 class="h4 d-flex justify-content-center align-items-center">Top 100 Python Optimization Tips and Tricks</h1>
 </section><div class="row">
-<div class="col-sm-8"><p>100 practical tips to help you write faster, cleaner, and more efficient Python code — from choosing the right data structures to mastering concurrency.</p><br><br><h2 id="tip_1">1. Understand the Time Complexity of Built-in Operations</h2><p>Before choosing a data structure, check how much time its operations take. The <a href="https://docs.python.org/3/builtins/time-complexity.html" target="_blank">CPython Time Complexity reference</a> is a useful guide. For example, <code>x in list</code> takes <i>O(n)</i>, while <code>x in set</code> takes <i>O(1)</i> on average.</p><hr><h2 id="tip_2">2. Profile First, Optimize Second</h2><p>Use tools like <code>cProfile</code> to find what actually slows down your code. Look for better algorithms and ways to store data before making small code changes.</p><p>Micro-optimizations are small changes that make individual operations slightly faster, such as replacing one loop with another or changing how a method is called. They rarely help as much as fixing an inefficient algorithm.</p><pre class="bg-light my-3"><code>import cProfile
+<div class="col-sm-8"><p>A hundred short, concrete techniques for writing faster and lighter Python, each with runnable code. The tips start with the core language, continue through Pandas, files, databases, and memory, and end with what arrived in Python 3.14 and 3.15. Each tip also says when it does not pay off, because a trick applied in the wrong place costs readability for nothing.</p><div class="toc">
+<div class="toctitle">
+<h4>Contents</h4>
+</div>
+<ul>
+<li>
+<a href="#python_core"><span class="tocnumber">1.</span> <span class="toctext">Python Fundamentals</span></a>
+</li>
+<li>
+<a href="#pandas"><span class="tocnumber">2.</span> <span class="toctext">Data Processing with Pandas</span></a>
+</li>
+<li>
+<a href="#file_io"><span class="tocnumber">3.</span> <span class="toctext">Optimizing File I/O Operations</span></a>
+</li>
+<li>
+<a href="#sqlite"><span class="tocnumber">4.</span> <span class="toctext">Data Persistence with SQLite and Other Databases</span></a>
+</li>
+<li>
+<a href="#stdlib"><span class="tocnumber">5.</span> <span class="toctext">Exploring the Python Standard Library</span></a>
+</li>
+<li>
+<a href="#collections"><span class="tocnumber">6.</span> <span class="toctext">Optimizing Code with the Collections Module</span></a>
+</li>
+<li>
+<a href="#os_shutil"><span class="tocnumber">7.</span> <span class="toctext">File and Directory Management with os and shutil</span></a>
+</li>
+<li>
+<a href="#json_csv"><span class="tocnumber">8.</span> <span class="toctext">Data Handling with JSON and CSV</span></a>
+</li>
+<li>
+<a href="#memory_model"><span class="tocnumber">9.</span> <span class="toctext">Understanding Python's Memory Model</span></a>
+</li>
+<li>
+<a href="#memory_leaks"><span class="tocnumber">10.</span> <span class="toctext">Identifying and Reducing Memory Leaks</span></a>
+</li>
+<li>
+<a href="#data_representation"><span class="tocnumber">11.</span> <span class="toctext">Efficient Data Representation</span></a>
+</li>
+<li>
+<a href="#generators"><span class="tocnumber">12.</span> <span class="toctext">Generators for Memory Efficiency</span></a>
+</li>
+<li>
+<a href="#memory_profiling"><span class="tocnumber">13.</span> <span class="toctext">Memory Profiling Tools</span></a>
+</li>
+<li>
+<a href="#slots_dataclasses"><span class="tocnumber">14.</span> <span class="toctext">__slots__ and Data Classes</span></a>
+</li>
+<li>
+<a href="#strings"><span class="tocnumber">15.</span> <span class="toctext">Strings and Text</span></a>
+</li>
+<li>
+<a href="#loops"><span class="tocnumber">16.</span> <span class="toctext">Writing Faster Loops</span></a>
+</li>
+<li>
+<a href="#everyday_tools"><span class="tocnumber">17.</span> <span class="toctext">More Everyday Tools</span></a>
+</li>
+<li>
+<a href="#habits"><span class="tocnumber">18.</span> <span class="toctext">Habits That Keep Code Fast</span></a>
+</li>
+<li>
+<a href="#python_314_315"><span class="tocnumber">19.</span> <span class="toctext">Performance Features in Python 3.14 and 3.15</span></a>
+</li>
+</ul>
+</div><br><br><h2 id="python_core">Python Fundamentals</h2><h2 class="manual" id="tip_1">1. Understand the Time Complexity of Built-in Operations</h2><p>Before choosing a data structure, check how much time its operations take. The <a href="https://docs.python.org/3/builtins/time-complexity.html" target="_blank">CPython Time Complexity reference</a> is a useful guide. For example, <code>x in list</code> takes <i>O(n)</i>, while <code>x in set</code> takes <i>O(1)</i> on average.</p><hr><h2 id="tip_2">2. Profile First, Optimize Second</h2><p>Use tools like <code>cProfile</code> to find what actually slows down your code. Look for better algorithms and ways to store data before making small code changes.</p><p>Micro-optimizations are small changes that make individual operations slightly faster, such as replacing one loop with another or changing how a method is called. They rarely help as much as fixing an inefficient algorithm.</p><pre class="bg-light my-3"><code>import cProfile
 
 def process_data():
     return sum(x * 2 for x in range(1_000_000))
@@ -104,7 +167,7 @@ counts = {}
 def increment(key):
     with lock:
         counts[key] = counts.get(key, 0) + 1
-</code></pre><p>This is important when several threads share and update the same dictionary.</p><hr><h2 id="tip_19">19. Specify Data Types When Reading Data</h2><p>Pandas often uses 64-bit types by default, even when your data needs less memory. Set data types with <code>dtype</code> when reading a CSV file. For example, use <code>int32</code> instead of <code>int64</code> when the values fit within its range. This can reduce memory usage, especially in large DataFrames.</p><pre class="bg-light my-3"><code>import pandas as pd
+</code></pre><p>This is important when several threads share and update the same dictionary.</p><hr><h2 id="pandas">Data Processing with Pandas</h2><h2 id="tip_19">19. Specify Data Types When Reading Data</h2><p>Pandas often uses 64-bit types by default, even when your data needs less memory. Set data types with <code>dtype</code> when reading a CSV file. For example, use <code>int32</code> instead of <code>int64</code> when the values fit within its range. This can reduce memory usage, especially in large DataFrames.</p><pre class="bg-light my-3"><code>import pandas as pd
 
 df = pd.read_csv(
     "data.csv",
@@ -415,19 +478,13 @@ print(sys.getrefcount(obj))  # 3
 
 del alias
 print(sys.getrefcount(obj))  # 2
-</code></pre><p>The count is always one higher than expected, because the call itself receives a temporary reference. When memory grows and you do not know why, look for things that still point at the objects: long lists that are never cleared, caches without a size limit, and values stored on exceptions are the usual suspects.</p><hr><h2 id="tip_66">66. Use sys.intern() for Frequently Repeated Strings</h2><p>Python reuses a single object for identical small integers and for short strings that look like identifiers. A string built at runtime, however, gets its own copy every time, even when the exact same text appears thousands of times.</p><p><code>sys.intern()</code> puts such strings into the shared table and hands back the single stored copy:</p><pre class="bg-light my-3"><code>import sys
-
-def build_key(user_id, scope):
-    return sys.intern(f"user:{user_id}:{scope}")
-
-keys = [build_key(i % 100, "session") for i in range(1_000_000)]
-</code></pre><p>A million keys now collapse into a few hundred string objects. There is a second effect: interned strings can be compared by identity first, which is faster than comparing character by character. The intern table itself uses memory, so this pays off only for strings that repeat many times.</p><hr><h2 id="tip_67">67. Tune the Garbage Collector for Your Workload</h2><p>Reference counting frees most objects the moment their last reference disappears. Cyclic structures, such as a list that contains itself, need the generational garbage collector instead. That collector wakes up when enough allocations have survived since its previous run, and every wake-up adds a pause to your program.</p><p>The thresholds that trigger each generation's collection can be changed:</p><pre class="bg-light my-3"><code>import gc
+</code></pre><p>The count is always one higher than expected, because the call itself receives a temporary reference. When memory grows and you do not know why, look for things that still point at the objects: long lists that are never cleared, caches without a size limit, and values stored on exceptions are the usual suspects.</p><hr><h2 id="tip_66">66. Tune the Garbage Collector for Your Workload</h2><p>Reference counting frees most objects the moment their last reference disappears. Cyclic structures, such as a list that contains itself, need the generational garbage collector instead. That collector wakes up when enough allocations have survived since its previous run, and every wake-up adds a pause to your program.</p><p>The thresholds that trigger each generation's collection can be changed:</p><pre class="bg-light my-3"><code>import gc
 
 gc.set_threshold(100_000, 20, 20)
 </code></pre><p>Higher thresholds mean fewer and larger collection runs: less total time spent collecting, at the price of more memory held by cycles in between. For a short batch script that exits right after the work, the collector can simply be turned off:</p><pre class="bg-light my-3"><code>import gc
 
 gc.disable()
-</code></pre><p>The defaults fit long-running services. Change them when profiling shows the collector waking up too often, usually in programs that create many objects which survive for a while.</p><hr><h2 id="memory_leaks">Identifying and Reducing Memory Leaks</h2><h2 id="tip_68">68. Detect Leaks by Counting Tracked Objects</h2><p>A leak rarely announces itself. One plain way to find one is to count the objects the garbage collector tracks, run a suspicious part of the program, and count again:</p><pre class="bg-light my-3"><code>import gc
+</code></pre><p>The defaults fit long-running services. Change them when profiling shows the collector waking up too often, usually in programs that create many objects which survive for a while.</p><hr><h2 id="memory_leaks">Identifying and Reducing Memory Leaks</h2><h2 id="tip_67">67. Detect Leaks by Counting Tracked Objects</h2><p>A leak rarely announces itself. One plain way to find one is to count the objects the garbage collector tracks, run a suspicious part of the program, and count again:</p><pre class="bg-light my-3"><code>import gc
 
 def count_objects():
     gc.collect()
@@ -439,19 +496,13 @@ for _ in range(10):
     counts.append(count_objects())
 
 print(counts)  # steady values mean no leak; growth means a leak
-</code></pre><p>The <code>gc.collect()</code> call before counting matters: without it, objects waiting for the next cycle inflate the number. The count covers instances and containers; small integers and plain strings are not tracked, so watch the containers your code builds.</p><hr><h2 id="tip_69">69. Trace Allocations to the Exact Line with tracemalloc</h2><p>Counting objects tells you that something leaks. The <code>tracemalloc</code> module tells you which line allocates the memory:</p><pre class="bg-light my-3"><code>import tracemalloc
+</code></pre><p>The <code>gc.collect()</code> call before counting matters: without it, objects waiting for the next cycle inflate the number. The count covers instances and containers; small integers and plain strings are not tracked, so watch the containers your code builds.</p><hr><h2 id="tip_68">68. Find Who Holds an Object with gc.get_referrers()</h2><p>When neither counting objects nor snapshot diffs names the culprit, one question remains: who, exactly, still points at this object? The garbage collector can answer that directly:</p><pre class="bg-light my-3"><code>import gc
 
-tracemalloc.start()
+obj = {"user": 1}
+registry.append(obj)  # somewhere, something keeps a reference
 
-data = [{i: str(i) for i in range(100)} for _ in range(10_000)]
-snapshot1 = tracemalloc.take_snapshot()
-
-data = [{i: str(i) for i in range(100)} for _ in range(20_000)]
-snapshot2 = tracemalloc.take_snapshot()
-
-for stat in snapshot2.compare_to(snapshot1, "lineno")[:10]:
-    print(stat)
-</code></pre><p>The comparison shows where memory grew between the two snapshots, with file names and line numbers. tracemalloc slows the program down while it runs, so use it to diagnose problems, not as a permanent fixture in production.</p><hr><h2 id="tip_70">70. Break Reference Cycles with weakref</h2><p>An observer list is a classic way to build a cycle the garbage collector has to work on: the subject keeps its observers, and each observer often holds a reference back to the subject. A weak reference lets the subject reach the observer without keeping it alive:</p><pre class="bg-light my-3"><code>import weakref
+print(gc.get_referrers(obj))
+</code></pre><p>The printed list contains every container that currently references the object. It is usually short, and it names the holder outright: a module-level cache, a list that is never cleared, a traceback saved for later. The call walks the whole heap, so run it on a small reproducing script rather than against a large production process.</p><hr><h2 id="tip_69">69. Break Reference Cycles with weakref</h2><p>An observer list is a classic way to build a cycle the garbage collector has to work on: the subject keeps its observers, and each observer often holds a reference back to the subject. A weak reference lets the subject reach the observer without keeping it alive:</p><pre class="bg-light my-3"><code>import weakref
 
 class Observable:
     __slots__ = ("observers",)
@@ -467,7 +518,7 @@ class Observable:
             observer = ref()
             if observer is not None:
                 observer.notify()
-</code></pre><p>A weak reference returns the object while it is alive elsewhere and returns <code>None</code> once the last strong reference is gone. At that point you can drop the dead entry from the list instead of holding the observer in memory forever.</p><hr><h2 id="tip_71">71. Replace __del__ with Context Managers</h2><p>Objects with a <code>__del__</code> method used to block the collector entirely; since Python 3.4 they are collected, but the collector still processes them separately, with extra work in every cycle they appear in. There is a second trap: <code>__del__</code> is not guaranteed to run when you expect, and exceptions raised inside it are ignored.</p><p>When the goal is releasing a resource at a known moment, a context manager states the intent directly:</p><pre class="bg-light my-3"><code>class Connection:
+</code></pre><p>A weak reference returns the object while it is alive elsewhere and returns <code>None</code> once the last strong reference is gone. At that point you can drop the dead entry from the list instead of holding the observer in memory forever.</p><hr><h2 id="tip_70">70. Replace __del__ with Context Managers</h2><p>Objects with a <code>__del__</code> method used to block the collector entirely; since Python 3.4 they are collected, but the collector still processes them separately, with extra work in every cycle they appear in. There is a second trap: <code>__del__</code> is not guaranteed to run when you expect, and exceptions raised inside it are ignored.</p><p>When the goal is releasing a resource at a known moment, a context manager states the intent directly:</p><pre class="bg-light my-3"><code>class Connection:
     def __init__(self, address):
         self.address = address
 
@@ -480,13 +531,13 @@ class Observable:
 
 with Connection("db://prod") as conn:
     conn.query("SELECT 1")
-</code></pre><p>The <code>with</code> statement closes the connection even when the block raises, and no <code>__del__</code> is needed anywhere.</p><hr><h2 id="data_representation">Efficient Data Representation</h2><h2 id="tip_72">72. Precompile struct.Struct for Repeated Binary Packing</h2><p>The <code>struct</code> module converts between Python values and binary layouts. <code>struct.pack()</code> looks up its format string in a small internal cache, so repeated calls with the same format are already fast. Creating the <code>Struct</code> object yourself makes the reuse explicit and gives you <code>pack_into()</code> and <code>unpack_from()</code> for working on a preallocated buffer:</p><pre class="bg-light my-3"><code>import struct
+</code></pre><p>The <code>with</code> statement closes the connection even when the block raises, and no <code>__del__</code> is needed anywhere.</p><hr><h2 id="data_representation">Efficient Data Representation</h2><h2 id="tip_71">71. Precompile struct.Struct for Repeated Binary Packing</h2><p>The <code>struct</code> module converts between Python values and binary layouts. <code>struct.pack()</code> looks up its format string in a small internal cache, so repeated calls with the same format are already fast. Creating the <code>Struct</code> object yourself makes the reuse explicit and gives you <code>pack_into()</code> and <code>unpack_from()</code> for working on a preallocated buffer:</p><pre class="bg-light my-3"><code>import struct
 
 packer = struct.Struct("5i")
 
 data = packer.pack(1, 2, 3, 4, 5)
 values = packer.unpack(data)
-</code></pre><p>With <code>pack_into()</code> you write into one <code>bytearray</code> instead of allocating a new <code>bytes</code> object for every record, which matters in loops that serialize thousands of records.</p><hr><h2 id="generators">Generators for Memory Efficiency</h2><h2 id="tip_73">73. Chain Generators into a Data Pipeline</h2><p>A single generator replaces one list. The larger win comes from chaining several of them, with each stage doing one small job and feeding the next:</p><pre class="bg-light my-3"><code>def read_stream(file_path):
+</code></pre><p>With <code>pack_into()</code> you write into one <code>bytearray</code> instead of allocating a new <code>bytes</code> object for every record, which matters in loops that serialize thousands of records.</p><hr><h2 id="generators">Generators for Memory Efficiency</h2><h2 id="tip_72">72. Chain Generators into a Data Pipeline</h2><p>A single generator replaces one list. The larger win comes from chaining several of them, with each stage doing one small job and feeding the next:</p><pre class="bg-light my-3"><code>def read_stream(file_path):
     with open(file_path, "r") as f:
         for line in f:
             yield line.strip()
@@ -504,7 +555,7 @@ data = transform_stream(filter_stream(read_stream("large_log.txt"), "ERROR"))
 
 for processed_line in data:
     process(processed_line)
-</code></pre><p>The file is never fully held in memory: one line travels through all three stages before the next line is read. Each stage is a plain function, so it can be tested and swapped on its own. The chain stays lazy only as long as no stage along the way materializes its input, for example by wrapping an intermediate result in <code>list()</code>.</p><hr><h2 id="tip_74">74. Batch Items to Cut Generator Overhead</h2><p>Every <code>yield</code> suspends the generator and hands control back to the consumer. When items are small and the per-item work is cheap, the resumption itself becomes the expensive part. Yielding whole batches spreads that fixed cost over many items:</p><pre class="bg-light my-3"><code>def batched(iterable, batch_size):
+</code></pre><p>The file is never fully held in memory: one line travels through all three stages before the next line is read. Each stage is a plain function, so it can be tested and swapped on its own. The chain stays lazy only as long as no stage along the way materializes its input, for example by wrapping an intermediate result in <code>list()</code>.</p><hr><h2 id="tip_73">73. Batch Items to Cut Generator Overhead</h2><p>Every <code>yield</code> suspends the generator and hands control back to the consumer. When items are small and the per-item work is cheap, the resumption itself becomes the expensive part. Yielding whole batches spreads that fixed cost over many items:</p><pre class="bg-light my-3"><code>def batched(iterable, batch_size):
     batch = []
     for item in iterable:
         batch.append(item)
@@ -516,7 +567,18 @@ for processed_line in data:
 
 for batch in batched(range(1_000_000), 1_000):
     process_batch(batch)
-</code></pre><p>One <code>yield</code> now covers a thousand items. The same idea works wherever a fixed per-operation cost dominates, such as committing rows to a database in one transaction instead of row by row. Python 3.12 added <code>itertools.batched()</code>, so in current versions you usually do not need to write the helper yourself.</p><hr><h2 id="memory_profiling">Memory Profiling Tools</h2><h2 id="tip_75">75. Profile Memory Line by Line with memory_profiler</h2><p><code>tracemalloc</code> tells you which lines allocate memory. The memory_profiler package tells you how much each line consumed while it ran:</p><pre class="bg-light my-3"><code># pip install memory_profiler
+</code></pre><p>One <code>yield</code> now covers a thousand items. The same idea works wherever a fixed per-operation cost dominates, such as committing rows to a database in one transaction instead of row by row. Python 3.12 added <code>itertools.batched()</code>, so in current versions you usually do not need to write the helper yourself.</p><hr><h2 id="memory_profiling">Memory Profiling Tools</h2><h2 id="tip_74">74. Use tracemalloc to Find Memory-Heavy Operations</h2><p>When your program uses more memory than expected, <code>tracemalloc</code> can show which lines of code allocate the most Python memory. It also lets you compare snapshots to see how memory usage changes during execution.</p><pre class="bg-light my-3"><code>import tracemalloc
+
+tracemalloc.start()
+
+# Run the code you want to inspect
+data = [i for i in range(1_000_000)]
+
+snapshot = tracemalloc.take_snapshot()
+
+for stat in snapshot.statistics("lineno")[:10]:
+    print(stat)
+</code></pre><p>The results show the source lines responsible for the largest memory allocations. You can also compare two snapshots with <code>snapshot2.compare_to(snapshot1, "lineno")</code> to find where memory usage has increased.</p><p>Start tracing before the code you want to inspect. Keep in mind that <code>tracemalloc</code> adds some CPU and memory overhead and does not track all memory allocated by C extensions or external libraries.</p><hr><h2 id="tip_75">75. Profile Memory Line by Line with memory_profiler</h2><p><code>tracemalloc</code> tells you which lines allocate memory. The memory_profiler package tells you how much each line consumed while it ran:</p><pre class="bg-light my-3"><code># pip install memory_profiler
 from memory_profiler import profile
 
 @profile
@@ -538,18 +600,7 @@ class DataStructure:
 ds = DataStructure(10_000)
 print("shallow:", sys.getsizeof(ds))
 print("deep:", asizeof.asizeof(ds))
-</code></pre><p>The deep number is the honest one when you compare designs, for example a slotted class against a regular one, or a tuple against a list. The shallow sizes hide most of that difference.</p><hr><h2 id="tip_77">77. Draw Reference Graphs with objgraph</h2><p>When the cause of a leak is not visible in reference counts or snapshot diffs, the next question is who holds the references. The objgraph package draws the answer:</p><pre class="bg-light my-3"><code># pip install objgraph
-import gc
-import objgraph
-
-data = [{i: str(i) for i in range(50)} for _ in range(1000)]
-gc.collect()
-
-objgraph.show_most_common_types(limit=10)
-
-suspect = objgraph.by_type("dict")[0]
-objgraph.show_backrefs([suspect], max_depth=5)
-</code></pre><p><code>show_most_common_types()</code> prints which types dominate the heap. <code>show_backrefs()</code> renders an image of the reference chain leading to one object, and that chain usually names the list or cache that keeps it alive. Rendering needs graphviz installed, and the traversal is slow, so run it on a small reproducing script rather than on the whole production process.</p><hr><h2 id="slots_dataclasses">__slots__ and Data Classes</h2><h2 id="tip_78">78. Use @dataclass(slots=True) for Data-Only Classes</h2><p>The earlier tip about <code>__slots__</code> showed the declaration written by hand. Since Python 3.10 the dataclasses module can write it for you:</p><pre class="bg-light my-3"><code>from dataclasses import dataclass
+</code></pre><p>The deep number is the honest one when you compare designs, for example a slotted class against a regular one, or a tuple against a list. The shallow sizes hide most of that difference.</p><hr><h2 id="slots_dataclasses">__slots__ and Data Classes</h2><h2 id="tip_77">77. Use @dataclass(slots=True) for Data-Only Classes</h2><p>The earlier tip about <code>__slots__</code> showed the declaration written by hand. Since Python 3.10 the dataclasses module can write it for you:</p><pre class="bg-light my-3"><code>from dataclasses import dataclass
 
 @dataclass(slots=True)
 class DataPoint:
@@ -558,46 +609,33 @@ class DataPoint:
     label: str
 
 point = DataPoint(1.0, 2.0, "A")
-</code></pre><p>You keep the short data-class syntax and drop the <code>__dict__</code> in one line. Two related switches: <code>frozen=True</code> makes instances immutable and hashable, so they can serve as dictionary keys, and <code>field(compare=False)</code> removes a field from equality checks, which speeds up sorting and deduplication on large lists.</p><p>The classic inheritance trap still applies: a subclass of a slotted class quietly gets its <code>__dict__</code> back unless it declares its own <code>__slots__</code>, so repeat the declaration at every level.</p><hr><h2 id="gc_tuning">Garbage Collection Tuning</h2><h2 id="tip_79">79. Watch Garbage Collections with gc.callbacks</h2><p>Adjusting thresholds changes how often the collector runs. A callback shows what it actually does each time:</p><pre class="bg-light my-3"><code>import gc
-
-def gc_callback(phase, info):
-    if phase == "stop":
-        print(f"GC generation {info['generation']}: "
-              f"collected {info['collected']} objects")
-
-gc.callbacks.append(gc_callback)
-
-data = [dict(zip(range(10), range(10))) for _ in range(10_000)]
-gc.collect()
-
-gc.callbacks.remove(gc_callback)
-</code></pre><p>The callback fires with phase <code>start</code> before a collection and <code>stop</code> after it, and <code>info</code> reports the generation and the number of freed objects. Logged over time, these events show how often collections happen and how heavy they are, which is exactly the evidence you want before touching any threshold. Remove the callback afterwards; it otherwise runs on every single collection.</p><hr><h2 id="strings">Strings and Text</h2><h2 id="tip_80">80. Build Strings with str.join(), Not + in Loops</h2><p>Strings in Python cannot be changed after creation, so every <code>+</code> builds a new string and copies both operands into it. Inside a loop the total cost grows with the square of the final length: appending a thousand pieces moves the whole text a thousand times over.</p><p><code>join()</code> computes the total size, allocates one string, and fills it in a single pass:</p><pre class="bg-light my-3"><code># Slow: each + copies everything built so far
+</code></pre><p>You keep the short data-class syntax and drop the <code>__dict__</code> in one line. Two related switches: <code>frozen=True</code> makes instances immutable and hashable, so they can serve as dictionary keys, and <code>field(compare=False)</code> removes a field from equality checks, which speeds up sorting and deduplication on large lists.</p><p>The classic inheritance trap still applies: a subclass of a slotted class quietly gets its <code>__dict__</code> back unless it declares its own <code>__slots__</code>, so repeat the declaration at every level.</p><hr><h2 id="strings">Strings and Text</h2><h2 id="tip_78">78. Build Strings with str.join(), Not + in Loops</h2><p>Strings in Python cannot be changed after creation, so every <code>+</code> builds a new string and copies both operands into it. Inside a loop the total cost grows with the square of the final length: appending a thousand pieces moves the whole text a thousand times over.</p><p><code>join()</code> computes the total size, allocates one string, and fills it in a single pass:</p><pre class="bg-light my-3"><code># Slow: each + copies everything built so far
 result = ""
 for word in words:
     result = result + word + " "
 
 # One allocation, one pass
 result = " ".join(words)
-</code></pre><p>For two or three pieces the plain <code>+</code> is fine and often clearer. The loop is where <code>join()</code> wins.</p><hr><h2 id="tip_81">81. Pass a List to join(), Not a Generator</h2><p><code>join()</code> needs the total length before it can allocate, so when it receives a generator it first drains the whole thing into an internal list. Building that list yourself is measurably cheaper:</p><pre class="bg-light my-3"><code>line = "a, b , c, d"
+</code></pre><p>For two or three pieces the plain <code>+</code> is fine and often clearer. The loop is where <code>join()</code> wins.</p><hr><h2 id="tip_79">79. Pass a List to join(), Not a Generator</h2><p><code>join()</code> needs the total length before it can allocate, so when it receives a generator it first drains the whole thing into an internal list. Building that list yourself is measurably cheaper:</p><pre class="bg-light my-3"><code>line = "a, b , c, d"
 
 # Slower: join() secretly materializes the generator first
 slow = " ".join(w.strip() for w in line.split(","))
 
 # Faster: hand it a ready list
 fast = " ".join([w.strip() for w in line.split(",")])
-</code></pre><p>The same reasoning applies to <code>str()</code>, <code>tuple()</code>, and other calls that must know their input length up front: a comprehension beats a generator whenever the source is not a container already.</p><hr><h2 id="tip_82">82. Prefer f-strings Over % and .format()</h2><p>The older formatting styles parse their format string at run time, on every call. An f-string is parsed once, when the surrounding code is compiled, and its expressions are inlined:</p><pre class="bg-light my-3"><code>name, count = "rows", 42_000
+</code></pre><p>The same reasoning applies to <code>str()</code>, <code>tuple()</code>, and other calls that must know their input length up front: a comprehension beats a generator whenever the source is not a container already.</p><hr><h2 id="tip_80">80. Prefer f-strings Over % and .format()</h2><p>The older formatting styles parse their format string at run time, on every call. An f-string is parsed once, when the surrounding code is compiled, and its expressions are inlined:</p><pre class="bg-light my-3"><code>name, count = "rows", 42_000
 
 parsed_every_call = "%s: %d" % (name, count)
 also_parsed = "{}: {}".format(name, count)
 compiled_once = f"{name}: {count}"
-</code></pre><p>f-strings have been both the fastest and the recommended option since Python 3.6. There is rarely a reason to reach for the older forms in new code.</p><hr><h2 id="tip_83">83. Precompile Regular Expressions You Reuse</h2><p>The <code>re</code> module keeps a small cache of compiled patterns and consults it on every call. When the pattern is in the cache the cost is one lookup; when it is not, the pattern gets recompiled on every use. In a hot loop, hold the compiled object yourself:</p><pre class="bg-light my-3"><code>import re
+</code></pre><p>f-strings have been both the fastest and the recommended option since Python 3.6. There is rarely a reason to reach for the older forms in new code.</p><hr><h2 id="tip_81">81. Precompile Regular Expressions You Reuse</h2><p>The <code>re</code> module keeps a small cache of compiled patterns and consults it on every call. When the pattern is in the cache the cost is one lookup; when it is not, the pattern gets recompiled on every use. In a hot loop, hold the compiled object yourself:</p><pre class="bg-light my-3"><code>import re
 
 pattern = re.compile(r"\b\w+@\w+\.\w+\b")
 
 for line in lines:
     if pattern.search(line):
         process(line)
-</code></pre><p>For simple jobs, skip the pattern engine entirely: <code>startswith()</code>, <code>in</code>, and <code>replace()</code> do their work without parsing a pattern at all.</p><hr><h2 id="loops">Writing Faster Loops</h2><h2 id="tip_84">84. Bind Repeated Lookups to Local Names</h2><p>Every attribute access and every global read is a lookup at run time. Repeating them inside a hot loop adds a hidden cost to each iteration. Binding the value to a local name once turns every later use into a plain local access:</p><pre class="bg-light my-3"><code>import math
+</code></pre><p>For simple jobs, skip the pattern engine entirely: <code>startswith()</code>, <code>in</code>, and <code>replace()</code> do their work without parsing a pattern at all.</p><hr><h2 id="loops">Writing Faster Loops</h2><h2 id="tip_82">82. Bind Repeated Lookups to Local Names</h2><p>Every attribute access and every global read is a lookup at run time. Repeating them inside a hot loop adds a hidden cost to each iteration. Binding the value to a local name once turns every later use into a plain local access:</p><pre class="bg-light my-3"><code>import math
 
 # Attribute walk on every iteration
 for value in values:
@@ -608,14 +646,14 @@ sin = math.sin
 pi = math.pi
 for value in values:
     output.append(sin(value) * pi)
-</code></pre><p>The same trick applies to globals: a name from module scope is a dictionary lookup each time, while a local lives in the frame itself. The extra names also document what the loop reuses.</p><hr><h2 id="tip_85">85. Hoist Invariant Work Out of the Loop</h2><p>A hot loop often contains work whose result never changes between iterations, such as a settings lookup or a constant conversion. Moving that work above the loop leaves only the per-item part inside:</p><pre class="bg-light my-3"><code>def process(records, settings):
+</code></pre><p>The same trick applies to globals: a name from module scope is a dictionary lookup each time, while a local lives in the frame itself. The extra names also document what the loop reuses.</p><hr><h2 id="tip_83">83. Hoist Invariant Work Out of the Loop</h2><p>A hot loop often contains work whose result never changes between iterations, such as a settings lookup or a constant conversion. Moving that work above the loop leaves only the per-item part inside:</p><pre class="bg-light my-3"><code>def process(records, settings):
     prefix = settings["prefix"]
     threshold = settings["threshold"]
 
     for record in records:
         if record.value >= threshold:
             save(prefix + record.key)
-</code></pre><p>Python does not perform this optimization itself, because it cannot prove the values stay constant. What the programmer knows for free, the interpreter must treat as unknown.</p><hr><h2 id="tip_86">86. Use enumerate() and zip() Instead of Indexing</h2><p>Looping with <code>range(len(items))</code> costs two lookups per iteration, one for the index and one for the item at that index:</p><pre class="bg-light my-3"><code># Index arithmetic on every pass
+</code></pre><p>Python does not perform this optimization itself, because it cannot prove the values stay constant. What the programmer knows for free, the interpreter must treat as unknown.</p><hr><h2 id="tip_84">84. Use enumerate() and zip() Instead of Indexing</h2><p>Looping with <code>range(len(items))</code> costs two lookups per iteration, one for the index and one for the item at that index:</p><pre class="bg-light my-3"><code># Index arithmetic on every pass
 for i in range(len(items)):
     total += items[i] * weights[i]
 
@@ -625,7 +663,7 @@ for item, weight in zip(items, weights):
 
 for i, item in enumerate(items, start=1):
     print(i, item)
-</code></pre><p><code>zip()</code> stops at the shorter input. Pass <code>strict=True</code> (Python 3.10 and later) to turn a length mismatch into an error instead of silent truncation.</p><hr><h2 id="tip_87">87. Let any() and all() Stop Early</h2><p>A hand-written search loop always runs to the end, even after the answer is already known. <code>any()</code> returns on the first match and <code>all()</code> on the first counterexample:</p><pre class="bg-light my-3"><code>found = False
+</code></pre><p><code>zip()</code> stops at the shorter input. Pass <code>strict=True</code> (Python 3.10 and later) to turn a length mismatch into an error instead of silent truncation.</p><hr><h2 id="tip_85">85. Let any() and all() Stop Early</h2><p>A hand-written search loop always runs to the end, even after the answer is already known. <code>any()</code> returns on the first match and <code>all()</code> on the first counterexample:</p><pre class="bg-light my-3"><code>found = False
 for item in items:
     if is_valid(item):
         found = True
@@ -633,38 +671,44 @@ for item in items:
 
 found = any(is_valid(item) for item in items)
 all_ok = all(is_valid(item) for item in items)
-</code></pre><p>Both take a generator, so no list is built before the answer is known. The intent also reads directly from the call name, which the manual version hides inside flag variables.</p><hr><h2 id="tip_88">88. Replace Equality Chains with in</h2><p>A chain of <code>or</code> comparisons tests every condition in order until one succeeds. The <code>in</code> operator checks membership in a constant tuple in one step:</p><pre class="bg-light my-3"><code>if ext == "jpg" or ext == "jpeg" or ext == "png":
+</code></pre><p>Both take a generator, so no list is built before the answer is known. The intent also reads directly from the call name, which the manual version hides inside flag variables.</p><hr><h2 id="tip_86">86. Replace Equality Chains with in</h2><p>A chain of <code>or</code> comparisons tests every condition in order until one succeeds. The <code>in</code> operator checks membership in a constant tuple in one step:</p><pre class="bg-light my-3"><code>if ext == "jpg" or ext == "jpeg" or ext == "png":
     load(path)
 
 if ext in ("jpg", "jpeg", "png"):
     load(path)
-</code></pre><p>The tuple trick works for prefixes too: <code>path.startswith(("http://", "https://"))</code> replaces two startswith calls with one.</p><hr><h2 id="tip_89">89. Find Extremes with min() and max() Using key</h2><p>Sorting a whole collection only to keep one end of it is wasted work:</p><pre class="bg-light my-3"><code># Sorts everything, keeps one item
+</code></pre><p>The tuple trick works for prefixes too: <code>path.startswith(("http://", "https://"))</code> replaces two startswith calls with one.</p><hr><h2 id="tip_87">87. Find Extremes with min() and max() Using key</h2><p>Sorting a whole collection only to keep one end of it is wasted work:</p><pre class="bg-light my-3"><code># Sorts everything, keeps one item
 best = sorted(records, key=lambda r: r.score)[-1]
 
 # One pass, no sorting
 best = max(records, key=lambda r: r.score)
 worst = min(records, key=lambda r: r.score)
-</code></pre><p>Both functions run in C and accept the same <code>key</code> argument as <code>sorted()</code>. When extremes are needed repeatedly as the collection grows, the heap in the next section is the better structure.</p><hr><h2 id="everyday_tools">More Everyday Tools</h2><h2 id="tip_90">90. Keep Sorted Data Sorted with bisect</h2><p>Once a list is sorted, calling <code>sort()</code> after every insertion throws away the work already done. The bisect module finds an insertion point with a binary search, and <code>insort()</code> inserts the item there:</p><pre class="bg-light my-3"><code>import bisect
+</code></pre><p>Both functions run in C and accept the same <code>key</code> argument as <code>sorted()</code>. When extremes are needed repeatedly as the collection grows, the heap in the next section is the better structure.</p><hr><h2 id="tip_88">88. Pass Built-ins to map() Instead of Writing Loops</h2><p>A list comprehension runs its loop as Python bytecode. When each step is a call to a single built-in such as <code>str.upper</code> or <code>len</code>, <code>map()</code> moves the loop itself into C:</p><pre class="bg-light my-3"><code>words = ["alpha", "beta", "gamma"]
+
+upper = [w.upper() for w in words]   # loop runs in Python
+upper = list(map(str.upper, words))  # loop runs in C
+</code></pre><p>The gain holds only while the per-item work is a plain built-in. As soon as the body calls a function of your own, a comprehension is usually just as fast, and often clearer. As with every tip in this article, a quick <code>timeit</code> check (tip 94) settles the question for your data.</p><hr><h2 id="everyday_tools">More Everyday Tools</h2><h2 id="tip_89">89. Keep Sorted Data Sorted with bisect</h2><p>Once a list is sorted, calling <code>sort()</code> after every insertion throws away the work already done. The bisect module finds an insertion point with a binary search, and <code>insort()</code> inserts the item there:</p><pre class="bg-light my-3"><code>import bisect
 
 scores = [10, 20, 30, 40]
 
 bisect.insort(scores, 25)
 print(bisect.bisect_left(scores, 25))  # 2
-</code></pre><p>The search costs O(log n). The insertion still shifts the tail of the list, so the win is largest when lookups outnumber insertions.</p><hr><h2 id="tip_91">91. Use heapq for the Largest and Smallest Items</h2><p><code>sorted(data)[:10]</code> sorts a million values and then throws almost all of them away. <code>heapq.nlargest()</code> keeps a heap of ten items and makes a single pass:</p><pre class="bg-light my-3"><code>import heapq
+</code></pre><p>The search costs O(log n). The insertion still shifts the tail of the list, so the win is largest when lookups outnumber insertions.</p><hr><h2 id="tip_90">90. Use heapq to Find Top Items Without Sorting Everything</h2><p>If you need only a few of the largest or smallest items, sorting the entire collection wastes time and memory. The <code>heapq.nlargest()</code> and <code>heapq.nsmallest()</code> functions can find the required items without fully sorting the input.</p><pre class="bg-light my-3"><code>import heapq
 
-top_10 = heapq.nlargest(10, scores)
-bottom_5 = heapq.nsmallest(5, scores)
-</code></pre><p>When the smallest item is consumed again and again, <code>heapify()</code> the data once and <code>heappop()</code> after each step; that beats a full sort on every step.</p><hr><h2 id="tip_92">92. Map Characters with str.translate()</h2><p>A chain of <code>replace()</code> calls walks the string once per call. <code>translate()</code> walks it once for the whole mapping:</p><pre class="bg-light my-3"><code>table = str.maketrans("", "", "aeiou")
+scores = [12, 95, 34, 87, 56, 99, 23, 78]
+
+top_scores = heapq.nlargest(3, scores)
+# [99, 95, 87]
+</code></pre><p>For a collection of N items and a small number of requested results (k), this approach takes approximately O(N log k) time and uses O(k) additional memory, instead of sorting all N items.</p><p>Use <code>sorted()</code> when you need the entire collection in order or when k is close to N. For a single largest or smallest item, use <code>max()</code> or <code>min()</code>.</p><hr><h2 id="tip_91">91. Map Characters with str.translate()</h2><p>A chain of <code>replace()</code> calls walks the string once per call. <code>translate()</code> walks it once for the whole mapping:</p><pre class="bg-light my-3"><code>table = str.maketrans("", "", "aeiou")
 no_vowels = text.translate(table)
-</code></pre><p>The table built by <code>maketrans()</code> can also swap characters or expand them into longer strings. From about three replacements onward, <code>translate()</code> is the tool to reach for.</p><hr><h2 id="habits">Habits That Keep Code Fast</h2><h2 id="tip_93">93. Keep Exceptions for the Exceptional Path</h2><p>Since Python 3.11, entering a <code>try</code> block costs almost nothing when no exception is raised. Raising one still builds a traceback and unwinds the stack. When the supposedly unusual case is in fact the common one, a plain check wins:</p><pre class="bg-light my-3"><code># KeyError raised on every miss
+</code></pre><p>The table built by <code>maketrans()</code> can also swap characters or expand them into longer strings. From about three replacements onward, <code>translate()</code> is the tool to reach for.</p><hr><h2 id="habits">Habits That Keep Code Fast</h2><h2 class="manual" id="tip_92">92. Prefer get() When Missing Keys Are Common</h2><p>Since Python 3.11, entering a <code>try</code> block adds almost no overhead if no exception occurs. But raising and handling an exception is still much slower than a normal dictionary lookup.</p><p>If a key may be missing, choose the approach based on how often this happens:</p><pre class="bg-light my-3"><code># Most keys are present
 try:
     value = mapping[key]
 except KeyError:
     value = default
 
-# A miss costs one extra lookup
+# Missing keys are common
 value = mapping.get(key, default)
-</code></pre><p>Exceptions remain the right tool for genuinely rare cases, where the happy path pays nothing. The mistake is using them for outcomes that happen half the time.</p><hr><h2 id="tip_94">94. Turn Deep Recursion into a Loop</h2><p>Every recursive call adds a frame to the interpreter stack. Deep recursion is slow frame by frame and stops outright at the recursion limit. An explicit stack walks the same tree with one frame:</p><pre class="bg-light my-3"><code>def walk_iterative(root):
+</code></pre><p>The first approach is efficient when missing keys are rare. The second avoids the cost of raising an exception when they are common.</p><p>Avoid checking <code>if key in mapping</code> before accessing <code>mapping[key]</code>: that usually means looking up the same key twice.</p><hr><h2 id="tip_93">93. Turn Deep Recursion into a Loop</h2><p>Every recursive call adds a frame to the interpreter stack. Deep recursion is slow frame by frame and stops outright at the recursion limit. An explicit stack walks the same tree with one frame:</p><pre class="bg-light my-3"><code>def walk_iterative(root):
     stack = [root]
     while stack:
         node = stack.pop()
@@ -673,14 +717,14 @@ value = mapping.get(key, default)
         visit(node)
         stack.append(node.right)
         stack.append(node.left)
-</code></pre><p>The loop form also removes the ceiling: a stack on the heap goes far deeper than the call stack ever could.</p><hr><h2 id="tip_95">95. Check Small Optimizations with timeit</h2><p><code>cProfile</code> shows where a whole program spends its time. For one expression or one small function, <code>timeit</code> is the right tool: it runs the code many times with the garbage collector paused and reports the best run:</p><pre class="bg-light my-3"><code>import timeit
+</code></pre><p>The loop form also removes the ceiling: a stack on the heap goes far deeper than the call stack ever could.</p><hr><h2 id="tip_94">94. Check Small Optimizations with timeit</h2><p><code>cProfile</code> shows where a whole program spends its time. For one expression or one small function, <code>timeit</code> is the right tool: it runs the code many times with the garbage collector paused and reports the best run:</p><pre class="bg-light my-3"><code>import timeit
 
 join_stmt = '"-".join(str(n) for n in range(100))'
 plus_stmt = 's = ""\nfor n in range(100): s += str(n) + "-"'
 
 print("join:", timeit.timeit(join_stmt, number=1_000))
 print("plus: ", timeit.timeit(plus_stmt, number=1_000))
-</code></pre><p>A one-minute measurement before and after a change prevents optimizing by feel, and guessing at speed is a reliable way to be surprised.</p><hr><h2 id="tip_96">96. Catch Memory Regressions in Unit Tests</h2><p>Memory budgets hold only when something enforces them. A unit test can compare tracemalloc snapshots around the code under test and fail when memory grows past a limit:</p><pre class="bg-light my-3"><code>import tracemalloc
+</code></pre><p>A one-minute measurement before and after a change prevents optimizing by feel, and guessing at speed is a reliable way to be surprised.</p><hr><h2 id="tip_95">95. Catch Memory Regressions in Unit Tests</h2><p>Memory budgets hold only when something enforces them. A unit test can compare tracemalloc snapshots around the code under test and fail when memory grows past a limit:</p><pre class="bg-light my-3"><code>import tracemalloc
 import unittest
 
 class MemoryTest(unittest.TestCase):
@@ -701,7 +745,7 @@ class MemoryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-</code></pre><p>A threshold in the hundreds of kilobytes filters out ordinary noise while still catching a leak that returns megabytes. The check runs with the rest of the suite, so a regression surfaces before it ships.</p><hr><h2 id="tip_97">97. Overwrite Files Atomically with os.replace()</h2><p>Writing directly over a live file destroys it if the process dies mid-write. The safe pattern writes a temporary file first and swaps it in:</p><pre class="bg-light my-3"><code>import os
+</code></pre><p>A threshold in the hundreds of kilobytes filters out ordinary noise while still catching a leak that returns megabytes. The check runs with the rest of the suite, so a regression surfaces before it ships.</p><hr><h2 id="tip_96">96. Overwrite Files Atomically with os.replace()</h2><p>Writing directly over a live file destroys it if the process dies mid-write. The safe pattern writes a temporary file first and swaps it in:</p><pre class="bg-light my-3"><code>import os
 import tempfile
 
 with tempfile.NamedTemporaryFile(dir="/data", delete=False) as tmp:
@@ -710,7 +754,26 @@ with tempfile.NamedTemporaryFile(dir="/data", delete=False) as tmp:
     os.fsync(tmp.fileno())
 
 os.replace(tmp.name, "/data/report.json")
-</code></pre><p><code>os.replace()</code> swaps the file in one step on every platform: a reader sees either the old file or the new one, never a half-written mixture. On Windows <code>os.rename()</code> refuses to overwrite; <code>os.replace()</code> never does.</p><hr><h2 id="python_314_315">Performance Features in Python 3.14 and 3.15</h2><h2 id="tip_98">98. Keep Python Itself Up to Date</h2><p>Before tuning any code, look at the version it runs on. The CPython team ships real speedups release after release: Python 3.11 alone made many programs 10-60% faster, and every later release kept adding gains.</p><p>An upgrade regularly beats days of code-level work, and it costs almost nothing to try. The free-threaded build and lazy imports in the two tips below arrived exactly this way: they came with the interpreter and needed no rewrite of application code.</p><hr><h2 id="tip_99">99. Try the Free-Threaded Build for CPU-Bound Multithreading</h2><p>In the standard build, threads do not help with CPU-heavy work because of the Global Interpreter Lock (GIL): only one thread can run Python code at a time. Python 3.14 offers a way out. The free-threaded build, a separate interpreter with the GIL disabled, is now officially supported (PEP 779). It installs next to the normal interpreter as <code>python3.14t</code> or <code>python3.15t</code>.</p><p>Without the GIL, several threads can run Python code at the same time on different CPU cores. For CPU-bound tasks, plain threads become a real alternative to multiprocessing:</p><pre class="bg-light my-3"><code>import sys
+</code></pre><p><code>os.replace()</code> swaps the file in one step on every platform: a reader sees either the old file or the new one, never a half-written mixture. On Windows <code>os.rename()</code> refuses to overwrite; <code>os.replace()</code> never does.</p><hr><h2 id="tip_97">97. Replace Long if/elif Chains with a Dispatch Dictionary</h2><p>A chain of comparisons runs its tests one at a time, so every case that is added makes all the calls after it slower. A dictionary turns the whole choice into one lookup:</p><pre class="bg-light my-3"><code>def handle(command):
+    if command == "start":
+        return start_task()
+    if command == "stop":
+        return stop_task()
+    if command == "restart":
+        return restart_task()
+    return unknown(command)
+
+# Same job, one lookup instead of a chain of comparisons
+handlers = {
+    "start": start_task,
+    "stop": stop_task,
+    "restart": restart_task,
+}
+
+def handle(command):
+    func = handlers.get(command)
+    return func() if func else unknown(command)
+</code></pre><p>Adding a command to the dictionary costs nothing at run time, and the table reads as a list of what is supported, so a missing or duplicated case is easy to spot. The same pattern fits menus and plugin systems, where it usually goes by the name dispatch table. Keep the plain chain for two or three stable branches, and for range conditions that a dictionary cannot express.</p><hr><h2 id="python_314_315">Performance Features in Python 3.14 and 3.15</h2><h2 id="tip_98">98. Keep Python Itself Up to Date</h2><p>Before tuning any code, look at the version it runs on. The CPython team ships real speedups release after release: Python 3.11 alone made many programs 10-60% faster, and every later release kept adding gains.</p><p>An upgrade regularly beats days of code-level work, and it costs almost nothing to try. The free-threaded build and lazy imports in the two tips below arrived exactly this way: they came with the interpreter and needed no rewrite of application code.</p><hr><h2 id="tip_99">99. Try the Free-Threaded Build for CPU-Bound Multithreading</h2><p>In the standard build, threads do not help with CPU-heavy work because of the Global Interpreter Lock (GIL): only one thread can run Python code at a time. Python 3.14 offers a way out. The free-threaded build, a separate interpreter with the GIL disabled, is now officially supported (PEP 779). It installs next to the normal interpreter as <code>python3.14t</code> or <code>python3.15t</code>.</p><p>Without the GIL, several threads can run Python code at the same time on different CPU cores. For CPU-bound tasks, plain threads become a real alternative to multiprocessing:</p><pre class="bg-light my-3"><code>import sys
 from concurrent.futures import ThreadPoolExecutor
 
 def heavy(n):
