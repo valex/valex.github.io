@@ -2,8 +2,8 @@
 <head>
 <meta charset=UTF-8>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="19 practical Python optimization tips covering profiling with cProfile, choosing the right data structures (list, set, dict, deque, tuple), NumPy for numerical operations, generators, caching with functools.cache, deduplication techniques, and thread-safe dictionary operations.">
-<meta name="keywords" content="Python optimization, Python profiling, cProfile, Python time complexity, Python data structures, list vs set vs dict, deque, tuple, array.array, NumPy arrays, list comprehension, generators, functools.cache, Counter, isdisjoint, dict.items, deduplication, remove duplicates Python, thread safety Python, GIL, Python performance, Python best practices, Python tips"><title>Python Optimization Guide: Data Structures, Profiling &amp; Performance</title>
+<meta name="description" content="100 practical Python optimization tips covering profiling with cProfile and timeit, data structures, the memory model and leak detection, generators and data pipelines, strings and text, faster loops, NumPy and Pandas performance, file management, SQLite tuning, JSON and CSV handling, and Python 3.14/3.15 features such as the free-threaded build and lazy imports.">
+<meta name="keywords" content="Python optimization, Python profiling, cProfile, timeit, Python data structures, list vs set vs dict, deque, tuple, NumPy arrays, Pandas optimization, DataFrame memory, vectorized operations, groupby, Parquet, Python file I/O, shutil.move, os.rename, os.replace, atomic file write, shutil.rmtree, onexc, gzip compression, SQLite optimization, WAL mode, PRAGMA, executemany, parameterized queries, CREATE INDEX, EXPLAIN QUERY PLAN, VACUUM, in-memory database, str.join, f-strings, re.compile, str.translate, enumerate, zip strict, any, all, bisect, insort, heapq, nlargest, recursion to iteration, unit test memory, json.dumps separators, custom JSONEncoder, csv.Sniffer, CSV dialect, DictReader, csv to json, ETL pipeline, asyncio, ProcessPoolExecutor, ThreadPoolExecutor, itertools.chain, statistics.fmean, datetime.fromisoformat, os.scandir, __slots__, dataclass slots, frozen dataclass, defaultdict, functools.cache, generators, list comprehension, Python memory model, reference counting, sys.getrefcount, sys.intern, string interning, gc.set_threshold, gc.disable, gc.get_objects, gc.callbacks, tracemalloc, memory leak detection, memory_profiler, pympler, asizeof, objgraph, weakref, __del__, context manager, struct.Struct, upgrade Python version, free-threaded Python, PEP 779, python3.14t, PYTHON_GIL, lazy imports, PEP 810, PYTHON_LAZY_IMPORTS, Python 3.14 performance, Python 3.15 performance, Python performance, Python best practices"><title>Python Optimization Tips: Profiling, Pandas, File I/O &amp; SQLite</title>
 <link rel="describedby" href="/llms.txt"><link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-gH2yIJqKdNHPEq0n4Mqa/HGKIhSkIHeL5AyhkYV8i59U5AR6csBvApHHNl/vI1Bx" crossorigin="anonymous">
 <script>MathJax = {
    tex: {
@@ -162,23 +162,14 @@ for chunk in pd.read_csv("large.csv", chunksize=100_000):
     total += chunk["price"].sum()
     count += chunk["price"].count()
 average = total / count
-</code></pre><p>Some calculations can be combined directly, such as sums and counts. For an average, keep the total sum and count rather than averaging the averages of individual chunks.</p><hr><h2 id="tip_28">28. Try Numba for Custom GroupBy Calculations</h2><p>If a custom calculation inside <code>groupby()</code> is too slow, Numba may help. It compiles supported Python functions into machine code, reducing the overhead of running Python code repeatedly.</p><pre class="bg-light my-3"><code>import pandas as pd
-
-def calculate_range(values):
-    return values.max() - values.min()
-
-result = df.groupby("category")["price"].agg(
-    calculate_range,
-    engine="numba"
-)
-</code></pre><p>Numba works only with supported function patterns and operations. Compilation also takes time, so it is most useful when the calculation runs repeatedly or processes enough data to offset that cost.</p><hr><h2 id="tip_29">29. Set an Index for Repeated Lookups</h2><p>If you frequently select rows by the same column, setting that column as the index can make lookups more efficient.</p><pre class="bg-light my-3"><code>import pandas as pd
+</code></pre><p>Some calculations can be combined directly, such as sums and counts. For an average, keep the total sum and count rather than averaging the averages of individual chunks.</p><hr><h2 id="tip_28">28. Set an Index for Repeated Lookups</h2><p>If you frequently select rows by the same column, setting that column as the index can make lookups more efficient.</p><pre class="bg-light my-3"><code>import pandas as pd
 
 df = df.set_index("user_id")
 user = df.loc[12345]
-</code></pre><p>Creating an index has its own cost, so this is most useful when you perform many lookups using the same key. For a one-time lookup, a boolean filter may be simpler.</p><hr><h2 id="tip_30">30. Use Built-in Rolling Functions</h2><p>For rolling calculations, use Pandas methods such as <code>rolling().mean()</code> and <code>rolling().sum()</code> instead of passing a Python function to <code>rolling().apply()</code>. Built-in methods are generally much faster.</p><pre class="bg-light my-3"><code>import pandas as pd
+</code></pre><p>Creating an index has its own cost, so this is most useful when you perform many lookups using the same key. For a one-time lookup, a boolean filter may be simpler.</p><hr><h2 id="tip_29">29. Use Built-in Rolling Functions</h2><p>For rolling calculations, use Pandas methods such as <code>rolling().mean()</code> and <code>rolling().sum()</code> instead of passing a Python function to <code>rolling().apply()</code>. Built-in methods are generally much faster.</p><pre class="bg-light my-3"><code>import pandas as pd
 
 df["moving_average"] = df["price"].rolling(100).mean()
-</code></pre><p>Use <code>apply()</code> only when you need a calculation that Pandas does not provide as a built-in method.</p><hr><h2 id="tip_31">31. Avoid Repeated pd.concat() Calls</h2><p>Calling <code>pd.concat()</code> inside a loop repeatedly creates new DataFrames and copies data. This can become very slow as the amount of data grows. Collect the pieces first and concatenate them once.</p><pre class="bg-light my-3"><code>import pandas as pd
+</code></pre><p>Use <code>apply()</code> only when you need a calculation that Pandas does not provide as a built-in method.</p><hr><h2 id="tip_30">30. Avoid Repeated pd.concat() Calls</h2><p>Calling <code>pd.concat()</code> inside a loop repeatedly creates new DataFrames and copies data. This can become very slow as the amount of data grows. Collect the pieces first and concatenate them once.</p><pre class="bg-light my-3"><code>import pandas as pd
 
 # Slower
 result = pd.DataFrame()
@@ -187,97 +178,43 @@ for chunk in chunks:
 
 # Faster
 result = pd.concat(chunks, ignore_index=True)
-</code></pre><p>This is especially important when combining many small DataFrames.</p><hr><h2 id="tip_32">32. Check Value Ranges Before Downcasting</h2><p>Changing a column to a smaller integer type can save memory, but only if all values fit within that type's range. Otherwise, values may overflow and become incorrect.</p><pre class="bg-light my-3"><code>import pandas as pd
+</code></pre><p>This is especially important when combining many small DataFrames.</p><hr><h2 id="tip_31">31. Check Value Ranges Before Downcasting</h2><p>Changing a column to a smaller integer type can save memory, but only if all values fit within that type's range. Otherwise, values may overflow and become incorrect.</p><pre class="bg-light my-3"><code>import pandas as pd
 
 print(df["age"].min(), df["age"].max())
 df["age"] = pd.to_numeric(
     df["age"],
     downcast="integer"
 )
-</code></pre><p><code>pd.to_numeric()</code> with <code>downcast</code> can select a smaller type that fits the current values. Still, check the result and remember that future calculations or assignments can exceed the type's limits.</p><hr><h2 id="tip_33">33. Use observed=True with Categorical Grouping</h2><p>When grouping by categorical columns, Pandas may include groups for category combinations that do not appear in the data. Setting <code>observed=True</code> keeps only combinations that actually occur.</p><pre class="bg-light my-3"><code>import pandas as pd
-
-result = df.groupby(
-    ["country", "status"],
-    observed=True)["sales"].sum()
-</code></pre><p>This can reduce the number of groups and the size of the result, especially when grouping by multiple categorical columns. In Pandas 3.0, <code>observed=True</code> is the default.</p><hr><h2 id="tip_34">34. Try the PyArrow Engine When Reading Large CSV Files</h2><p>Pandas supports different engines for reading CSV files. The PyArrow engine can be faster than the default C engine for some datasets, especially when reading large files.</p><pre class="bg-light my-3"><code>import pandas as pd
+</code></pre><p><code>pd.to_numeric()</code> with <code>downcast</code> can select a smaller type that fits the current values. Still, check the result and remember that future calculations or assignments can exceed the type's limits.</p><hr><h2 id="tip_32">32. Try the PyArrow Engine When Reading Large CSV Files</h2><p>Pandas supports different engines for reading CSV files. The PyArrow engine can be faster than the default C engine for some datasets, especially when reading large files.</p><pre class="bg-light my-3"><code>import pandas as pd
 
 df = pd.read_csv(
     "large.csv",
     engine="pyarrow"
 )
-</code></pre><p>Performance depends on the file and the available system resources. PyArrow may also use more peak memory, so compare both engines with your own data.</p><hr><h2 id="tip_35">35. Use .loc Instead of Chained Indexing</h2><p>Avoid chained indexing when modifying a DataFrame. Expressions such as <code>df['price'][mask] = 0</code> can behave unexpectedly, particularly with Pandas' Copy-on-Write model. Use <code>.loc</code> to select rows and columns in a single operation.</p><pre class="bg-light my-3"><code>import pandas as pd
+</code></pre><p>Performance depends on the file and the available system resources. PyArrow may also use more peak memory, so compare both engines with your own data.</p><hr><h2 id="tip_33">33. Use .loc Instead of Chained Indexing</h2><p>Avoid chained indexing when modifying a DataFrame. Expressions such as <code>df['price'][mask] = 0</code> can behave unexpectedly, particularly with Pandas' Copy-on-Write model. Use <code>.loc</code> to select rows and columns in a single operation.</p><pre class="bg-light my-3"><code>import pandas as pd
 
 # Avoid
 df["price"][df["price"] < 0] = 0
 
 # Use
 df.loc[df["price"] < 0, "price"] = 0
-</code></pre><p>This makes it clear that you are modifying the original DataFrame and avoids chained-assignment problems.</p><hr><h2 id="tip_36">36. Iterate Over File Objects Instead of Loading All Lines</h2><p>When you need to process a file line by line, iterate over the file object directly. Python reads the data in manageable chunks, so you don't need to load the entire file into memory.</p><pre class="bg-light my-3"><code>with open("large_file.txt", "r", encoding="utf-8") as f:
+</code></pre><p>This makes it clear that you are modifying the original DataFrame and avoids chained-assignment problems.</p><hr><h2 id="file_io">Optimizing File I/O Operations</h2><h2 id="tip_34">34. Iterate Over File Objects Instead of Loading All Lines</h2><p>When you need to process a file line by line, iterate over the file object directly. Python reads the data in manageable chunks, so you don't need to load the entire file into memory.</p><pre class="bg-light my-3"><code>with open("large_file.txt", "r", encoding="utf-8") as f:
     for line in f:
         process(line)
-</code></pre><p>Methods like <code>readlines()</code> and <code>read().splitlines()</code> load all lines into memory at once. For large files, this can use much more memory than direct iteration.</p><hr><h2 id="tip_37">37. Use mmap for Random Access to Large Files</h2><p>The <code>mmap</code> module maps a file into memory, allowing you to access parts of it without reading the entire file into a Python object first. This can be useful when you need to jump between different positions in a large file.</p><pre class="bg-light my-3"><code>import mmap
-
-with open("large_file.bin", "rb") as f:
-    if f.seek(0, 2) == 0:
-        raise ValueError("Cannot map an empty file")
-
-    f.seek(0)
-
-    with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as mm:
-        data = mm[1_000_000:1_001_000]
-        process(data)
-</code></pre><p>Memory mapping does not remove the need to read data from storage. It is most useful when you access selected parts of a file, especially at different positions. For simple sequential reading, it may offer little or no speed advantage.</p><hr><h2 id="tip_38">38. Use memoryview for Zero-Copy Access to mmap Data</h2><p>A slice of an <code>mmap</code> object creates a new <code>bytes</code> object and copies the requested data. If you only need to access the data, use <code>memoryview</code> instead. It creates a view of the existing memory without copying it.</p><pre class="bg-light my-3"><code>import mmap
-import os
-
-path = "large_file.bin"
-
-if os.path.getsize(path) == 0:
-    raise ValueError("Cannot map an empty file")
-
-with open(path, "rb") as f:
-    with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as mm:
-        view = memoryview(mm)
-        try:
-            for offset in offsets:
-                chunk = view[offset:offset + 4096]
-                try:
-                    process(chunk)
-                finally:
-                    chunk.release()
-        finally:
-            view.release()
-</code></pre><p>Release all memory views before closing the mapping. Otherwise, <code>mmap.close()</code> may raise a <code>BufferError</code>.</p><hr><h2 id="tip_39">39. Reuse a Buffer with readinto()</h2><p>The usual <code>read()</code> method creates a new <code>bytes</code> object for every read. If you read a file in a loop, these repeated allocations can add overhead. <code>readinto()</code> fills an existing buffer instead, allowing you to reuse the same memory.</p><pre class="bg-light my-3"><code>buffer = bytearray(1024 * 1024)
-
-with open("large_file.bin", "rb") as f:
-    while size := f.readinto(buffer):
-        view = memoryview(buffer)[:size]
-        try:
-            process(view)
-        finally:
-            view.release()
-</code></pre><p>This can reduce memory allocations and may improve performance when processing large files in chunks. Make sure <code>process()</code> has finished using the data before the next read, because the buffer will be overwritten.</p><hr><h2 id="tip_40">40. Don't Tune File Buffering Blindly</h2><p>Python file objects already use buffering by default. Increasing the buffer size does not automatically make file operations faster, and the best setting depends on how the file is accessed.</p><pre class="bg-light my-3"><code># Default buffering
+</code></pre><p>Methods like <code>readlines()</code> and <code>read().splitlines()</code> load all lines into memory at once. For large files, this can use much more memory than direct iteration.</p><hr><h2 id="tip_35">35. Don't Tune File Buffering Blindly</h2><p>Python file objects already use buffering by default. Increasing the buffer size does not automatically make file operations faster, and the best setting depends on how the file is accessed.</p><pre class="bg-light my-3"><code># Default buffering
 with open("large_file.bin", "rb") as f:
     data = f.read(1024 * 1024)
 
 # Custom buffer size
 with open("large_file.bin", "rb", buffering=1024 * 1024) as f:
     data = f.read(1024 * 1024)
-</code></pre><p>The size passed to <code>read()</code> controls how much data the call requests. It is not the same as the file object's internal buffer size. Large reads may bypass that buffer, so changing <code>buffering</code> may have no effect. Measure both versions with your actual workload before changing the default.</p><hr><h2 id="tip_41">41. Use shutil.copyfile() to Copy Files</h2><p>For ordinary file copying, use <code>shutil.copyfile()</code> instead of writing your own loop. It is simple and can use efficient copy operations provided by the operating system.</p><pre class="bg-light my-3"><code>import shutil
+</code></pre><p>The size passed to <code>read()</code> controls how much data the call requests. It is not the same as the file object's internal buffer size. Large reads may bypass that buffer, so changing <code>buffering</code> may have no effect. Measure both versions with your actual workload before changing the default.</p><hr><h2 id="tip_36">36. Use shutil.copyfile() to Copy Files</h2><p>For ordinary file copying, use <code>shutil.copyfile()</code> instead of writing your own loop. It is simple and can use efficient copy operations provided by the operating system.</p><pre class="bg-light my-3"><code>import shutil
 
 shutil.copyfile("source.bin", "destination.bin")
-</code></pre><p>The performance depends on the operating system and file system, so it is not guaranteed to be faster in every situation. Still, it is usually the better starting point than implementing file copying yourself.</p><hr><h2 id="tip_42">42. Avoid print() and Frequent flush() Calls When Writing Files</h2><p>File objects buffer writes by default, so you usually don't need to flush the buffer after every line. Calling <code>print()</code> repeatedly or forcing a flush can add unnecessary overhead.</p><pre class="bg-light my-3"><code>with open("output.txt", "w", encoding="utf-8") as f:
+</code></pre><p>The performance depends on the operating system and file system, so it is not guaranteed to be faster in every situation. Still, it is usually the better starting point than implementing file copying yourself.</p><hr><h2 id="tip_37">37. Avoid print() and Frequent flush() Calls When Writing Files</h2><p>File objects buffer writes by default, so you usually don't need to flush the buffer after every line. Calling <code>print()</code> repeatedly or forcing a flush can add unnecessary overhead.</p><pre class="bg-light my-3"><code>with open("output.txt", "w", encoding="utf-8") as f:
     for line in data_stream():
         f.write(line + "\n")
-</code></pre><p>Use <code>flush()</code> when you need the data to be passed from Python's buffer to the operating system before the file is closed. Avoid calling it after every write unless your application needs that behavior.</p><hr><h2 id="tip_43">43. Use Large Chunks with Asynchronous File I/O</h2><p>Libraries such as <code>aiofiles</code> let you work with files from an <code>asyncio</code> application without blocking the event loop during each file operation. However, they usually run ordinary blocking file operations in a thread pool. This adds overhead, especially when every small read requires a separate <code>await</code>.</p><p>Reading larger chunks reduces the number of operations:</p><pre class="bg-light my-3"><code>import asyncio
-import aiofiles
-
-async def read_file(filename):
-    async with aiofiles.open(filename, "rb") as f:
-        while chunk := await f.read(1024 * 1024):
-            process(chunk)
-
-asyncio.run(read_file("large_file.bin"))
-</code></pre><p>This approach is useful when file access needs to coexist with other asynchronous tasks. It does not make a single file read inherently faster than normal synchronous I/O. Keep the processing of each chunk short, or move CPU-heavy work out of the event loop.</p><hr><h2 id="tip_44">44. Keep CPU-Bound Work Out of the Event Loop</h2><p>An <code>asyncio</code> event loop can run many tasks, but only when they give control back by reaching an <code>await</code>. A long calculation written in ordinary Python code blocks the loop and prevents other tasks from running.</p><p>For CPU-heavy work, you can use a process pool to run calculations in separate processes:</p><pre class="bg-light my-3"><code>import asyncio
+</code></pre><p>Use <code>flush()</code> when you need the data to be passed from Python's buffer to the operating system before the file is closed. Avoid calling it after every write unless your application needs that behavior.</p><hr><h2 id="tip_38">38. Keep CPU-Bound Work Out of the Event Loop</h2><p>An <code>asyncio</code> event loop can run many tasks, but only when they give control back by reaching an <code>await</code>. A long calculation written in ordinary Python code blocks the loop and prevents other tasks from running.</p><p>For CPU-heavy work, you can use a process pool to run calculations in separate processes:</p><pre class="bg-light my-3"><code>import asyncio
 from concurrent.futures import ProcessPoolExecutor
 
 def calculate():
@@ -293,11 +230,504 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
-</code></pre><p>Processes can run Python code on multiple CPU cores. Threads are often a better fit for blocking I/O, but they usually do not speed up CPU-heavy Python code because of the Global Interpreter Lock (GIL).</p><hr><h2 id="tip_45">45. Set the Compression Level Explicitly</h2><p>Compression level affects the balance between processing time and file size. Higher levels usually take more CPU time and may produce only slightly smaller files.</p><p>When using <code>gzip</code>, set the level explicitly if you want predictable behavior across Python versions:</p><pre class="bg-light my-3"><code>import gzip
+</code></pre><p>Processes can run Python code on multiple CPU cores. Threads are often a better fit for blocking I/O, but they usually do not speed up CPU-heavy Python code because of the Global Interpreter Lock (GIL).</p><hr><h2 id="tip_39">39. Set the Compression Level Explicitly</h2><p>Compression level affects the balance between processing time and file size. Higher levels usually take more CPU time and may produce only slightly smaller files.</p><p>When using <code>gzip</code>, set the level explicitly if you want predictable behavior across Python versions:</p><pre class="bg-light my-3"><code>import gzip
 
 with gzip.open("data.txt.gz", "wt", compresslevel=6) as f:
     f.write("Some text data")
-</code></pre><p>Test a few levels with representative data. A lower level may be a better choice when compression speed matters, while a higher level may make sense when saving storage space is more important.</p><br><br></div>
+</code></pre><p>Test a few levels with representative data. A lower level may be a better choice when compression speed matters, while a higher level may make sense when saving storage space is more important.</p><hr><h2 id="sqlite">Data Persistence with SQLite and Other Databases</h2><h2 id="tip_40">40. Batch Inserts in a Single Transaction</h2><p>Inserting rows one at a time and committing after each insert can be very slow. Each commit adds overhead, so it is much faster to group multiple inserts into a single transaction.</p><p>Use <code>executemany()</code> when you need to insert many rows with the same SQL statement:</p><pre class="bg-light my-3"><code>import sqlite3
+
+data = [(i, i * 0.1) for i in range(100_000)]
+
+with sqlite3.connect("data.db", autocommit=False) as conn:
+    conn.executemany(
+        "INSERT INTO measurements (id, value) VALUES (?, ?)",
+        data
+    )
+</code></pre><p>This avoids repeated commits and reduces the work needed to execute the same statement. For large imports, the improvement can be substantial.</p><hr><h2 id="tip_41">41. Use Parameterized Queries Instead of String Formatting</h2><p>Pass values to SQL statements through placeholders rather than building queries with f-strings or string concatenation.</p><pre class="bg-light my-3"><code>cursor.execute(
+    "SELECT * FROM users WHERE name = ?",
+    (username,)
+)
+</code></pre><p>Parameterized queries protect against SQL injection and let SQLite reuse prepared statements. They can also be faster than building a new SQL string for every operation.</p><hr><h2 id="tip_42">42. Enable WAL Mode for Concurrent Reads and Writes</h2><p>SQLite's Write-Ahead Logging (WAL) mode allows readers to access the database while a writer is working. This can improve performance in applications where reads and writes happen at the same time.</p><pre class="bg-light my-3"><code>import sqlite3
+
+conn = sqlite3.connect("data.db")
+conn.execute("PRAGMA journal_mode=WAL")
+</code></pre><p>WAL mode is stored in the database file, so it does not need to be enabled every time you open a connection.</p><p>Keep in mind that SQLite still allows only one writer at a time. WAL also creates additional <code>-wal</code> and <code>-shm</code> files and is not suitable for databases accessed over a network filesystem.</p><hr><h2 id="tip_43">43. Create Indexes for Frequently Used Queries</h2><p>Indexes help SQLite find rows without scanning an entire table. They are especially useful for columns often used in <code>WHERE</code>, <code>JOIN</code>, and <code>ORDER BY</code> clauses.</p><pre class="bg-light my-3"><code>CREATE INDEX idx_measurements_timestamp
+ON measurements(timestamp);
+</code></pre><p>An index can make lookups much faster on large tables, but it also takes storage space and makes inserts, updates, and deletes more expensive. Add indexes based on actual query patterns, not simply because a column exists.</p><hr><h2 id="tip_44">44. Build Indexes After Bulk Loading Data</h2><p>When importing a large amount of data into a new table, it can be faster to insert the rows first and create the indexes afterward.</p><pre class="bg-light my-3"><code>with sqlite3.connect("data.db", autocommit=False) as conn:
+    conn.executemany(
+        "INSERT INTO measurements (id, value) VALUES (?, ?)",
+        data
+    )
+
+    conn.execute("""
+        CREATE INDEX idx_measurements_value
+        ON measurements(value)
+    """)
+</code></pre><p>If an index already exists, SQLite must update it for every inserted row. Building it once after the import can be much faster.</p><p>This approach is most useful for initial data imports or rebuilding tables. It is not a reason to drop indexes during normal application use.</p><hr><h2 id="tip_45">45. Avoid Indexes on Columns with Few Distinct Values</h2><p>An index is less useful when a column contains only a small number of distinct values. For example, an index on a Boolean column may not help much if most rows contain the same value.</p><p>SQLite may decide that scanning the table is cheaper than using such an index.</p><p>Check how selective your queries are before adding an index. An index should help narrow down the result set enough to justify the extra storage and write overhead.</p><hr><h2 id="tip_46">46. Inspect Query Plans with EXPLAIN QUERY PLAN</h2><p>When a query is slower than expected, check how SQLite plans to execute it. <code>EXPLAIN QUERY PLAN</code> can show whether SQLite scans a table or uses an index.</p><pre class="bg-light my-3"><code>cursor.execute("""
+    EXPLAIN QUERY PLAN
+    SELECT * FROM measurements
+    WHERE timestamp = ?
+""", (timestamp,))
+
+for row in cursor.fetchall():
+    print(row)
+</code></pre><p>Look for operations such as <code>SCAN</code> and <code>SEARCH</code>. A <code>SEARCH</code> often indicates that SQLite is using an index to find matching rows, while a <code>SCAN</code> means it is examining rows in a table or index.</p><p>Use the output to investigate slow queries, but don't rely on its exact text format in application code.</p><hr><h2 id="tip_47">47. Retrieve Only the Data You Need</h2><p>Avoid selecting every column when your application needs only a few. Use an explicit column list and filter rows in SQL rather than retrieving everything and filtering it in Python.</p><pre class="bg-light my-3"><code>cursor.execute("""
+    SELECT id, value
+    FROM measurements
+    WHERE value > ?
+""", (50.0,))
+</code></pre><p>This reduces the amount of data SQLite has to return and the amount of work Python must do to process it.</p><hr><h2 id="tip_48">48. Iterate Over Query Results Instead of Using fetchall()</h2><p><code>fetchall()</code> loads every remaining row into a Python <code>list</code>. For large query results, this can use a lot of memory.</p><p>Iterate over the cursor when you can process rows one at a time:</p><pre class="bg-light my-3"><code>cursor.execute("SELECT id, value FROM measurements")
+
+for row in cursor:
+    process(row)
+</code></pre><p>If you need to process results in batches, use <code>fetchmany()</code>. This lets you control how many rows are retrieved at a time without keeping the entire result set in memory.</p><hr><h2 id="tip_49">49. Use In-Memory Databases for Temporary Data</h2><p>SQLite can keep an entire database in memory instead of storing it in a file. This is useful for temporary data, tests, and workloads where persistence is not required.</p><pre class="bg-light my-3"><code>import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("""
+    CREATE TABLE measurements (
+        id INTEGER PRIMARY KEY,
+        value REAL
+    )
+""")
+</code></pre><p>An in-memory database disappears when its connection is closed. Also, each connection to <code>:memory:</code> creates a separate database by default, so two connections will not automatically share the same data.</p><p>Don't assume that an in-memory database will always be faster than a file-backed one. SQLite already benefits from the operating system's file cache, and a well-batched workload may perform similarly in both cases.</p><hr><h2 id="tip_50">50. Use VACUUM After Large Deletions</h2><p>Deleting rows does not necessarily reduce the size of an SQLite database file. SQLite usually keeps the freed pages available for future inserts.</p><p>If you need to reclaim disk space after deleting a large amount of data, run <code>VACUUM</code>:</p><pre class="bg-light my-3"><code>conn.execute("VACUUM")
+</code></pre><p>This rebuilds the database file and can make it much smaller. However, it takes time and requires additional disk space, so use it as a maintenance operation rather than after every deletion.</p><hr><h2 id="stdlib">Exploring the Python Standard Library</h2><h2 id="tip_51">51. Use itertools.chain.from_iterable() to Flatten One Level</h2><p>When you need to combine several <code>list</code>s or other iterables into one sequence, use <code>chain.from_iterable()</code>. It avoids creating intermediate <code>list</code>s and is more efficient than repeatedly adding <code>list</code>s together.</p><pre class="bg-light my-3"><code>from itertools import chain
+
+groups = [[1, 2], [3, 4], [5, 6]]
+result = list(chain.from_iterable(groups))
+</code></pre><p>This flattens one level only. It does not recursively flatten nested structures.</p><hr><h2 id="tip_52">52. Use statistics.fmean() for Floating-Point Averages</h2><p>If you need the average of a sequence of numbers, <code>statistics.fmean()</code> is a simple and efficient option. It returns a floating-point result and is designed for this specific task.</p><pre class="bg-light my-3"><code>from statistics import fmean
+
+values = [10, 15, 20, 25]
+average = fmean(values)
+</code></pre><hr><h2 id="tip_53">53. Use datetime.fromisoformat() to Parse ISO Dates</h2><p>When your date strings follow the ISO 8601 format, use <code>datetime.fromisoformat()</code> instead of <code>strptime()</code>. It avoids the overhead of parsing a custom format string and is usually much faster.</p><pre class="bg-light my-3"><code>from datetime import datetime
+
+date = datetime.fromisoformat("2026-12-20T14:30:00")
+</code></pre><p>Use <code>strptime()</code> when you need to parse dates in other formats.</p><hr><h2 id="tip_54">54. Use os.scandir() to Scan Directories Efficiently</h2><p>When you need to list directory contents and check which entries are files or directories, <code>os.scandir()</code> can be more efficient than <code>os.listdir()</code> followed by separate checks. Its entries can provide file information without additional system calls in many cases.</p><pre class="bg-light my-3"><code>import os
+
+with os.scandir("data") as entries:
+    for entry in entries:
+        if entry.is_file():
+            print(entry.name)
+</code></pre><hr><h2 id="tip_55">55. Use __slots__ for Classes with Many Instances</h2><p>If your program creates many instances of a class, <code>__slots__</code> can reduce memory use by preventing Python from creating a separate instance dictionary for each object.</p><pre class="bg-light my-3"><code>class Point:
+    __slots__ = ("x", "y")
+
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+</code></pre><p>This is most useful for simple classes with a fixed set of attributes. It also restricts adding new attributes that are not listed in <code>__slots__</code>.</p><hr><h2 id="tip_56">56. Unpack Tuples Directly Instead of Creating Objects</h2><p>If your data is already stored as tuples, unpack the values directly in a loop. There is no need to create a <code>namedtuple</code> or another object just to access the fields.</p><pre class="bg-light my-3"><code>records = [
+    ("Alice", 28),
+    ("Bob", 34),
+    ("Carol", 25),
+]
+
+for name, age in records:
+    print(name, age)
+</code></pre><p>Direct unpacking avoids creating an extra object for every record.</p><hr><h2 id="collections">Optimizing Code with the Collections Module</h2><h2 id="tip_57">57. Use defaultdict to Group Items</h2><p>When you need to collect several values under the same key, <code>defaultdict</code> can simplify the code. It creates an empty <code>list</code> automatically when a key is first used.</p><pre class="bg-light my-3"><code>from collections import defaultdict
+
+groups = defaultdict(list)
+
+for name, department in employees:
+    groups[department].append(name)
+</code></pre><p>Unlike a regular dictionary, accessing a missing key creates an entry. Keep this in mind when you only want to check whether a key exists.</p><hr><h2 id="os_shutil">File and Directory Management with os and shutil</h2><h2 id="tip_58">58. Know When shutil.move() Copies Instead of Renames</h2><p>Renaming a file within one filesystem is cheap: the system only updates the directory entry. <code>shutil.move()</code> does exactly that when the source and the destination live on the same filesystem. When they do not, it falls back to a full copy followed by a delete of the source, which takes far longer for large files.</p><p>When you know a rename is possible, call <code>os.rename()</code> yourself:</p><pre class="bg-light my-3"><code>import os
+
+os.rename("/data/incoming/report.parquet", "/data/archive/report.parquet")
+</code></pre><p><code>os.rename()</code> raises <code>OSError</code> when the two paths sit on different filesystems, so there is no silent fallback to a slow copy. Catch that error and let <code>shutil.move()</code> handle that case.</p><hr><h2 id="tip_59">59. Handle Permission Errors When Removing Directory Trees</h2><p><code>shutil.rmtree()</code> stops at the first item it cannot delete, which on a tree with mixed permissions leaves most of it behind. The <code>onexc</code> callback, added in Python 3.12 in place of the older <code>onerror</code>, lets you react to each failure separately:</p><pre class="bg-light my-3"><code>import os
+import shutil
+
+def handle_remove_error(func, path, exc):
+    print(f"Could not remove {path}: {exc}")
+    os.chmod(path, 0o755)
+    func(path)
+
+shutil.rmtree("/path/to/problematic_directory", onexc=handle_remove_error)
+</code></pre><p>The callback receives the function that failed, the path, and the exception. Here <code>chmod()</code> fixes a read-only directory and the second call to <code>func</code> retries the same operation. Wrap the retry in <code>try/except</code> when a second failure should not abort the whole cleanup. With <code>ignore_errors=True</code> the function would skip broken entries without telling you; the callback keeps you in charge of what gets skipped and what gets retried.</p><hr><h2 id="json_csv">Data Handling with JSON and CSV</h2><h2 id="tip_60">60. Produce Compact JSON Output</h2><p><code>json.dumps()</code> writes a space after every comma and colon. In a service that sends thousands of small JSON messages, those spaces are pure overhead: extra bytes on the wire and extra parsing on the receiving side. The <code>separators</code> parameter removes them:</p><pre class="bg-light my-3"><code>import json
+
+data = {"a": 1, "b": 2, "c": 3}
+
+print(json.dumps(data))
+# {"a": 1, "b": 2, "c": 3}
+
+print(json.dumps(data, separators=(",", ":")))
+# {"a":1,"b":2,"c":3}
+</code></pre><p>The compact form trades readability for size and speed, so keep the default when a person will read the output.</p><hr><h2 id="tip_61">61. Serialize datetime Objects with a Custom JSONEncoder</h2><p><code>json.dumps()</code> cannot serialize a <code>datetime</code> and raises <code>TypeError</code> when it meets one. Many projects work around this by walking the data first and replacing every date with a string. Teaching the encoder to do it is cleaner:</p><pre class="bg-light my-3"><code>import datetime
+import json
+
+class CustomJSONEncoder(json.JSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, datetime.datetime):
+            return obj.isoformat()
+        return super().default(obj)
+
+data = {
+    "timestamp": datetime.datetime.now(),
+    "value": 123.456,
+}
+
+print(json.dumps(data, cls=CustomJSONEncoder))
+</code></pre><p>The <code>default()</code> method runs only for values the encoder cannot handle on its own, so ordinary values keep the fast C code path inside the encoder. ISO 8601 strings also parse directly on the other side with <code>datetime.fromisoformat()</code>.</p><hr><h2 id="tip_62">62. Set the CSV Dialect Explicitly Instead of Sniffing</h2><p><code>csv.Sniffer</code> reads a sample of the file and guesses the delimiter and the quoting rules. On large files the guessing itself costs time, and a wrong guess costs more when rows fail to parse later. When your own system writes the files, the format is known, so pass the parameters directly:</p><pre class="bg-light my-3"><code>import csv
+
+def read_large_csv(filepath):
+    with open(filepath, newline="") as csvfile:
+        reader = csv.reader(
+            csvfile,
+            delimiter=",",
+            quotechar='"',
+            quoting=csv.QUOTE_MINIMAL,
+        )
+        for row in reader:
+            process_row(row)
+</code></pre><p>Keep the sniffer for files uploaded by users, where the format really is unknown.</p><hr><h2 id="tip_63">63. Stream CSV-to-JSON Conversion One Row at a Time</h2><p>ETL jobs often read a CSV file and forward each row as a JSON record. The obvious implementation loads the whole file, builds a <code>list</code> of dictionaries, and serializes everything at once. A generator turns this into a single pass with flat memory use:</p><pre class="bg-light my-3"><code>import csv
+import json
+
+def csv_to_json_stream(filepath):
+    with open(filepath, newline="") as csvfile:
+        for row in csv.DictReader(csvfile):
+            yield json.dumps(row, separators=(",", ":"))
+
+for json_record in csv_to_json_stream("/path/to/large_file.csv"):
+    print(json_record)
+</code></pre><p>Each row is converted and released before the next one is read, so peak memory stays close to the size of a single row no matter how large the file is.</p><hr><h2 id="tip_64">64. Process Multiple CSV Files in Parallel</h2><p>When a job reads many independent files, the reads can run side by side. Give each file its own worker and collect the results as they finish:</p><pre class="bg-light my-3"><code>import concurrent.futures
+
+def process_csv_file(filepath):
+    results = []
+    with open(filepath, newline="") as csvfile:
+        for row in csv.DictReader(csvfile):
+            results.append(transform_row(row))
+    return results
+
+csv_files = ["/path/to/data1.csv", "/path/to/data2.csv", "/path/to/data3.csv"]
+
+with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+    futures = {executor.submit(process_csv_file, f): f for f in csv_files}
+    for future in concurrent.futures.as_completed(futures):
+        filepath = futures[future]
+        try:
+            rows = future.result()
+            print(f"Processed {len(rows)} rows from {filepath}")
+        except Exception as e:
+            print(f"Error processing {filepath}: {e}")
+</code></pre><p>Threads fit well here because the workers spend most of their time waiting on the disk. When each file also needs heavy computation, switch to <code>ProcessPoolExecutor</code>: with the GIL active, CPU-heavy Python code in threads still runs on one core at a time.</p><hr><h2 id="memory_model">Understanding Python's Memory Model</h2><h2 id="tip_65">65. Know What Keeps an Object Alive</h2><p>An object in Python stays in memory as long as anything refers to it: a variable, a slot in a list, an entry in a cache, a traceback stored for later. Most accidental leaks are simply references that nobody remembered to clear.</p><p><code>sys.getrefcount()</code> shows how many references an object currently has:</p><pre class="bg-light my-3"><code>import sys
+
+obj = {"key": "value"}
+print(sys.getrefcount(obj))  # 2: the variable plus the call's temporary reference
+
+alias = obj
+print(sys.getrefcount(obj))  # 3
+
+del alias
+print(sys.getrefcount(obj))  # 2
+</code></pre><p>The count is always one higher than expected, because the call itself receives a temporary reference. When memory grows and you do not know why, look for things that still point at the objects: long lists that are never cleared, caches without a size limit, and values stored on exceptions are the usual suspects.</p><hr><h2 id="tip_66">66. Use sys.intern() for Frequently Repeated Strings</h2><p>Python reuses a single object for identical small integers and for short strings that look like identifiers. A string built at runtime, however, gets its own copy every time, even when the exact same text appears thousands of times.</p><p><code>sys.intern()</code> puts such strings into the shared table and hands back the single stored copy:</p><pre class="bg-light my-3"><code>import sys
+
+def build_key(user_id, scope):
+    return sys.intern(f"user:{user_id}:{scope}")
+
+keys = [build_key(i % 100, "session") for i in range(1_000_000)]
+</code></pre><p>A million keys now collapse into a few hundred string objects. There is a second effect: interned strings can be compared by identity first, which is faster than comparing character by character. The intern table itself uses memory, so this pays off only for strings that repeat many times.</p><hr><h2 id="tip_67">67. Tune the Garbage Collector for Your Workload</h2><p>Reference counting frees most objects the moment their last reference disappears. Cyclic structures, such as a list that contains itself, need the generational garbage collector instead. That collector wakes up when enough allocations have survived since its previous run, and every wake-up adds a pause to your program.</p><p>The thresholds that trigger each generation's collection can be changed:</p><pre class="bg-light my-3"><code>import gc
+
+gc.set_threshold(100_000, 20, 20)
+</code></pre><p>Higher thresholds mean fewer and larger collection runs: less total time spent collecting, at the price of more memory held by cycles in between. For a short batch script that exits right after the work, the collector can simply be turned off:</p><pre class="bg-light my-3"><code>import gc
+
+gc.disable()
+</code></pre><p>The defaults fit long-running services. Change them when profiling shows the collector waking up too often, usually in programs that create many objects which survive for a while.</p><hr><h2 id="memory_leaks">Identifying and Reducing Memory Leaks</h2><h2 id="tip_68">68. Detect Leaks by Counting Tracked Objects</h2><p>A leak rarely announces itself. One plain way to find one is to count the objects the garbage collector tracks, run a suspicious part of the program, and count again:</p><pre class="bg-light my-3"><code>import gc
+
+def count_objects():
+    gc.collect()
+    return len(gc.get_objects())
+
+counts = []
+for _ in range(10):
+    workload = [object() for _ in range(100_000)]  # suspect operation
+    counts.append(count_objects())
+
+print(counts)  # steady values mean no leak; growth means a leak
+</code></pre><p>The <code>gc.collect()</code> call before counting matters: without it, objects waiting for the next cycle inflate the number. The count covers instances and containers; small integers and plain strings are not tracked, so watch the containers your code builds.</p><hr><h2 id="tip_69">69. Trace Allocations to the Exact Line with tracemalloc</h2><p>Counting objects tells you that something leaks. The <code>tracemalloc</code> module tells you which line allocates the memory:</p><pre class="bg-light my-3"><code>import tracemalloc
+
+tracemalloc.start()
+
+data = [{i: str(i) for i in range(100)} for _ in range(10_000)]
+snapshot1 = tracemalloc.take_snapshot()
+
+data = [{i: str(i) for i in range(100)} for _ in range(20_000)]
+snapshot2 = tracemalloc.take_snapshot()
+
+for stat in snapshot2.compare_to(snapshot1, "lineno")[:10]:
+    print(stat)
+</code></pre><p>The comparison shows where memory grew between the two snapshots, with file names and line numbers. tracemalloc slows the program down while it runs, so use it to diagnose problems, not as a permanent fixture in production.</p><hr><h2 id="tip_70">70. Break Reference Cycles with weakref</h2><p>An observer list is a classic way to build a cycle the garbage collector has to work on: the subject keeps its observers, and each observer often holds a reference back to the subject. A weak reference lets the subject reach the observer without keeping it alive:</p><pre class="bg-light my-3"><code>import weakref
+
+class Observable:
+    __slots__ = ("observers",)
+
+    def __init__(self):
+        self.observers = []
+
+    def add_observer(self, observer):
+        self.observers.append(weakref.ref(observer))
+
+    def notify_all(self):
+        for ref in self.observers:
+            observer = ref()
+            if observer is not None:
+                observer.notify()
+</code></pre><p>A weak reference returns the object while it is alive elsewhere and returns <code>None</code> once the last strong reference is gone. At that point you can drop the dead entry from the list instead of holding the observer in memory forever.</p><hr><h2 id="tip_71">71. Replace __del__ with Context Managers</h2><p>Objects with a <code>__del__</code> method used to block the collector entirely; since Python 3.4 they are collected, but the collector still processes them separately, with extra work in every cycle they appear in. There is a second trap: <code>__del__</code> is not guaranteed to run when you expect, and exceptions raised inside it are ignored.</p><p>When the goal is releasing a resource at a known moment, a context manager states the intent directly:</p><pre class="bg-light my-3"><code>class Connection:
+    def __init__(self, address):
+        self.address = address
+
+    def __enter__(self):
+        self.connect()
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self.close()
+
+with Connection("db://prod") as conn:
+    conn.query("SELECT 1")
+</code></pre><p>The <code>with</code> statement closes the connection even when the block raises, and no <code>__del__</code> is needed anywhere.</p><hr><h2 id="data_representation">Efficient Data Representation</h2><h2 id="tip_72">72. Precompile struct.Struct for Repeated Binary Packing</h2><p>The <code>struct</code> module converts between Python values and binary layouts. <code>struct.pack()</code> looks up its format string in a small internal cache, so repeated calls with the same format are already fast. Creating the <code>Struct</code> object yourself makes the reuse explicit and gives you <code>pack_into()</code> and <code>unpack_from()</code> for working on a preallocated buffer:</p><pre class="bg-light my-3"><code>import struct
+
+packer = struct.Struct("5i")
+
+data = packer.pack(1, 2, 3, 4, 5)
+values = packer.unpack(data)
+</code></pre><p>With <code>pack_into()</code> you write into one <code>bytearray</code> instead of allocating a new <code>bytes</code> object for every record, which matters in loops that serialize thousands of records.</p><hr><h2 id="generators">Generators for Memory Efficiency</h2><h2 id="tip_73">73. Chain Generators into a Data Pipeline</h2><p>A single generator replaces one list. The larger win comes from chaining several of them, with each stage doing one small job and feeding the next:</p><pre class="bg-light my-3"><code>def read_stream(file_path):
+    with open(file_path, "r") as f:
+        for line in f:
+            yield line.strip()
+
+def filter_stream(lines, keyword):
+    for line in lines:
+        if keyword in line:
+            yield line
+
+def transform_stream(lines):
+    for line in lines:
+        yield line.upper()
+
+data = transform_stream(filter_stream(read_stream("large_log.txt"), "ERROR"))
+
+for processed_line in data:
+    process(processed_line)
+</code></pre><p>The file is never fully held in memory: one line travels through all three stages before the next line is read. Each stage is a plain function, so it can be tested and swapped on its own. The chain stays lazy only as long as no stage along the way materializes its input, for example by wrapping an intermediate result in <code>list()</code>.</p><hr><h2 id="tip_74">74. Batch Items to Cut Generator Overhead</h2><p>Every <code>yield</code> suspends the generator and hands control back to the consumer. When items are small and the per-item work is cheap, the resumption itself becomes the expensive part. Yielding whole batches spreads that fixed cost over many items:</p><pre class="bg-light my-3"><code>def batched(iterable, batch_size):
+    batch = []
+    for item in iterable:
+        batch.append(item)
+        if len(batch) == batch_size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+for batch in batched(range(1_000_000), 1_000):
+    process_batch(batch)
+</code></pre><p>One <code>yield</code> now covers a thousand items. The same idea works wherever a fixed per-operation cost dominates, such as committing rows to a database in one transaction instead of row by row. Python 3.12 added <code>itertools.batched()</code>, so in current versions you usually do not need to write the helper yourself.</p><hr><h2 id="memory_profiling">Memory Profiling Tools</h2><h2 id="tip_75">75. Profile Memory Line by Line with memory_profiler</h2><p><code>tracemalloc</code> tells you which lines allocate memory. The memory_profiler package tells you how much each line consumed while it ran:</p><pre class="bg-light my-3"><code># pip install memory_profiler
+from memory_profiler import profile
+
+@profile
+def process_data(n):
+    result = []
+    for i in range(n):
+        temp = [j * 2 for j in range(1000)]
+        result.append(sum(temp))
+    return result
+</code></pre><p>Run the script with <code>python -m memory_profiler script.py</code> and it prints a table with the increment and the peak for every line. Like tracemalloc, it adds heavy overhead, so keep it for diagnosis sessions rather than permanent use in production.</p><hr><h2 id="tip_76">76. Measure the Full Size of Objects with asizeof</h2><p><code>sys.getsizeof()</code> measures only the object itself. A dictionary reports a few dozen bytes and says nothing about the strings and the integers stored inside it. The <code>asizeof()</code> function from the pympler package walks the whole object graph and adds everything up:</p><pre class="bg-light my-3"><code># pip install pympler
+import sys
+from pympler import asizeof
+
+class DataStructure:
+    def __init__(self, size):
+        self.data = list(range(size))
+        self.metadata = {str(i): i for i in range(100)}
+
+ds = DataStructure(10_000)
+print("shallow:", sys.getsizeof(ds))
+print("deep:", asizeof.asizeof(ds))
+</code></pre><p>The deep number is the honest one when you compare designs, for example a slotted class against a regular one, or a tuple against a list. The shallow sizes hide most of that difference.</p><hr><h2 id="tip_77">77. Draw Reference Graphs with objgraph</h2><p>When the cause of a leak is not visible in reference counts or snapshot diffs, the next question is who holds the references. The objgraph package draws the answer:</p><pre class="bg-light my-3"><code># pip install objgraph
+import gc
+import objgraph
+
+data = [{i: str(i) for i in range(50)} for _ in range(1000)]
+gc.collect()
+
+objgraph.show_most_common_types(limit=10)
+
+suspect = objgraph.by_type("dict")[0]
+objgraph.show_backrefs([suspect], max_depth=5)
+</code></pre><p><code>show_most_common_types()</code> prints which types dominate the heap. <code>show_backrefs()</code> renders an image of the reference chain leading to one object, and that chain usually names the list or cache that keeps it alive. Rendering needs graphviz installed, and the traversal is slow, so run it on a small reproducing script rather than on the whole production process.</p><hr><h2 id="slots_dataclasses">__slots__ and Data Classes</h2><h2 id="tip_78">78. Use @dataclass(slots=True) for Data-Only Classes</h2><p>The earlier tip about <code>__slots__</code> showed the declaration written by hand. Since Python 3.10 the dataclasses module can write it for you:</p><pre class="bg-light my-3"><code>from dataclasses import dataclass
+
+@dataclass(slots=True)
+class DataPoint:
+    x: float
+    y: float
+    label: str
+
+point = DataPoint(1.0, 2.0, "A")
+</code></pre><p>You keep the short data-class syntax and drop the <code>__dict__</code> in one line. Two related switches: <code>frozen=True</code> makes instances immutable and hashable, so they can serve as dictionary keys, and <code>field(compare=False)</code> removes a field from equality checks, which speeds up sorting and deduplication on large lists.</p><p>The classic inheritance trap still applies: a subclass of a slotted class quietly gets its <code>__dict__</code> back unless it declares its own <code>__slots__</code>, so repeat the declaration at every level.</p><hr><h2 id="gc_tuning">Garbage Collection Tuning</h2><h2 id="tip_79">79. Watch Garbage Collections with gc.callbacks</h2><p>Adjusting thresholds changes how often the collector runs. A callback shows what it actually does each time:</p><pre class="bg-light my-3"><code>import gc
+
+def gc_callback(phase, info):
+    if phase == "stop":
+        print(f"GC generation {info['generation']}: "
+              f"collected {info['collected']} objects")
+
+gc.callbacks.append(gc_callback)
+
+data = [dict(zip(range(10), range(10))) for _ in range(10_000)]
+gc.collect()
+
+gc.callbacks.remove(gc_callback)
+</code></pre><p>The callback fires with phase <code>start</code> before a collection and <code>stop</code> after it, and <code>info</code> reports the generation and the number of freed objects. Logged over time, these events show how often collections happen and how heavy they are, which is exactly the evidence you want before touching any threshold. Remove the callback afterwards; it otherwise runs on every single collection.</p><hr><h2 id="strings">Strings and Text</h2><h2 id="tip_80">80. Build Strings with str.join(), Not + in Loops</h2><p>Strings in Python cannot be changed after creation, so every <code>+</code> builds a new string and copies both operands into it. Inside a loop the total cost grows with the square of the final length: appending a thousand pieces moves the whole text a thousand times over.</p><p><code>join()</code> computes the total size, allocates one string, and fills it in a single pass:</p><pre class="bg-light my-3"><code># Slow: each + copies everything built so far
+result = ""
+for word in words:
+    result = result + word + " "
+
+# One allocation, one pass
+result = " ".join(words)
+</code></pre><p>For two or three pieces the plain <code>+</code> is fine and often clearer. The loop is where <code>join()</code> wins.</p><hr><h2 id="tip_81">81. Pass a List to join(), Not a Generator</h2><p><code>join()</code> needs the total length before it can allocate, so when it receives a generator it first drains the whole thing into an internal list. Building that list yourself is measurably cheaper:</p><pre class="bg-light my-3"><code>line = "a, b , c, d"
+
+# Slower: join() secretly materializes the generator first
+slow = " ".join(w.strip() for w in line.split(","))
+
+# Faster: hand it a ready list
+fast = " ".join([w.strip() for w in line.split(",")])
+</code></pre><p>The same reasoning applies to <code>str()</code>, <code>tuple()</code>, and other calls that must know their input length up front: a comprehension beats a generator whenever the source is not a container already.</p><hr><h2 id="tip_82">82. Prefer f-strings Over % and .format()</h2><p>The older formatting styles parse their format string at run time, on every call. An f-string is parsed once, when the surrounding code is compiled, and its expressions are inlined:</p><pre class="bg-light my-3"><code>name, count = "rows", 42_000
+
+parsed_every_call = "%s: %d" % (name, count)
+also_parsed = "{}: {}".format(name, count)
+compiled_once = f"{name}: {count}"
+</code></pre><p>f-strings have been both the fastest and the recommended option since Python 3.6. There is rarely a reason to reach for the older forms in new code.</p><hr><h2 id="tip_83">83. Precompile Regular Expressions You Reuse</h2><p>The <code>re</code> module keeps a small cache of compiled patterns and consults it on every call. When the pattern is in the cache the cost is one lookup; when it is not, the pattern gets recompiled on every use. In a hot loop, hold the compiled object yourself:</p><pre class="bg-light my-3"><code>import re
+
+pattern = re.compile(r"\b\w+@\w+\.\w+\b")
+
+for line in lines:
+    if pattern.search(line):
+        process(line)
+</code></pre><p>For simple jobs, skip the pattern engine entirely: <code>startswith()</code>, <code>in</code>, and <code>replace()</code> do their work without parsing a pattern at all.</p><hr><h2 id="loops">Writing Faster Loops</h2><h2 id="tip_84">84. Bind Repeated Lookups to Local Names</h2><p>Every attribute access and every global read is a lookup at run time. Repeating them inside a hot loop adds a hidden cost to each iteration. Binding the value to a local name once turns every later use into a plain local access:</p><pre class="bg-light my-3"><code>import math
+
+# Attribute walk on every iteration
+for value in values:
+    output.append(math.sin(value) * math.pi)
+
+# Bound once, outside the loop
+sin = math.sin
+pi = math.pi
+for value in values:
+    output.append(sin(value) * pi)
+</code></pre><p>The same trick applies to globals: a name from module scope is a dictionary lookup each time, while a local lives in the frame itself. The extra names also document what the loop reuses.</p><hr><h2 id="tip_85">85. Hoist Invariant Work Out of the Loop</h2><p>A hot loop often contains work whose result never changes between iterations, such as a settings lookup or a constant conversion. Moving that work above the loop leaves only the per-item part inside:</p><pre class="bg-light my-3"><code>def process(records, settings):
+    prefix = settings["prefix"]
+    threshold = settings["threshold"]
+
+    for record in records:
+        if record.value >= threshold:
+            save(prefix + record.key)
+</code></pre><p>Python does not perform this optimization itself, because it cannot prove the values stay constant. What the programmer knows for free, the interpreter must treat as unknown.</p><hr><h2 id="tip_86">86. Use enumerate() and zip() Instead of Indexing</h2><p>Looping with <code>range(len(items))</code> costs two lookups per iteration, one for the index and one for the item at that index:</p><pre class="bg-light my-3"><code># Index arithmetic on every pass
+for i in range(len(items)):
+    total += items[i] * weights[i]
+
+# Both parts arrive directly
+for item, weight in zip(items, weights):
+    total += item * weight
+
+for i, item in enumerate(items, start=1):
+    print(i, item)
+</code></pre><p><code>zip()</code> stops at the shorter input. Pass <code>strict=True</code> (Python 3.10 and later) to turn a length mismatch into an error instead of silent truncation.</p><hr><h2 id="tip_87">87. Let any() and all() Stop Early</h2><p>A hand-written search loop always runs to the end, even after the answer is already known. <code>any()</code> returns on the first match and <code>all()</code> on the first counterexample:</p><pre class="bg-light my-3"><code>found = False
+for item in items:
+    if is_valid(item):
+        found = True
+        break
+
+found = any(is_valid(item) for item in items)
+all_ok = all(is_valid(item) for item in items)
+</code></pre><p>Both take a generator, so no list is built before the answer is known. The intent also reads directly from the call name, which the manual version hides inside flag variables.</p><hr><h2 id="tip_88">88. Replace Equality Chains with in</h2><p>A chain of <code>or</code> comparisons tests every condition in order until one succeeds. The <code>in</code> operator checks membership in a constant tuple in one step:</p><pre class="bg-light my-3"><code>if ext == "jpg" or ext == "jpeg" or ext == "png":
+    load(path)
+
+if ext in ("jpg", "jpeg", "png"):
+    load(path)
+</code></pre><p>The tuple trick works for prefixes too: <code>path.startswith(("http://", "https://"))</code> replaces two startswith calls with one.</p><hr><h2 id="tip_89">89. Find Extremes with min() and max() Using key</h2><p>Sorting a whole collection only to keep one end of it is wasted work:</p><pre class="bg-light my-3"><code># Sorts everything, keeps one item
+best = sorted(records, key=lambda r: r.score)[-1]
+
+# One pass, no sorting
+best = max(records, key=lambda r: r.score)
+worst = min(records, key=lambda r: r.score)
+</code></pre><p>Both functions run in C and accept the same <code>key</code> argument as <code>sorted()</code>. When extremes are needed repeatedly as the collection grows, the heap in the next section is the better structure.</p><hr><h2 id="everyday_tools">More Everyday Tools</h2><h2 id="tip_90">90. Keep Sorted Data Sorted with bisect</h2><p>Once a list is sorted, calling <code>sort()</code> after every insertion throws away the work already done. The bisect module finds an insertion point with a binary search, and <code>insort()</code> inserts the item there:</p><pre class="bg-light my-3"><code>import bisect
+
+scores = [10, 20, 30, 40]
+
+bisect.insort(scores, 25)
+print(bisect.bisect_left(scores, 25))  # 2
+</code></pre><p>The search costs O(log n). The insertion still shifts the tail of the list, so the win is largest when lookups outnumber insertions.</p><hr><h2 id="tip_91">91. Use heapq for the Largest and Smallest Items</h2><p><code>sorted(data)[:10]</code> sorts a million values and then throws almost all of them away. <code>heapq.nlargest()</code> keeps a heap of ten items and makes a single pass:</p><pre class="bg-light my-3"><code>import heapq
+
+top_10 = heapq.nlargest(10, scores)
+bottom_5 = heapq.nsmallest(5, scores)
+</code></pre><p>When the smallest item is consumed again and again, <code>heapify()</code> the data once and <code>heappop()</code> after each step; that beats a full sort on every step.</p><hr><h2 id="tip_92">92. Map Characters with str.translate()</h2><p>A chain of <code>replace()</code> calls walks the string once per call. <code>translate()</code> walks it once for the whole mapping:</p><pre class="bg-light my-3"><code>table = str.maketrans("", "", "aeiou")
+no_vowels = text.translate(table)
+</code></pre><p>The table built by <code>maketrans()</code> can also swap characters or expand them into longer strings. From about three replacements onward, <code>translate()</code> is the tool to reach for.</p><hr><h2 id="habits">Habits That Keep Code Fast</h2><h2 id="tip_93">93. Keep Exceptions for the Exceptional Path</h2><p>Since Python 3.11, entering a <code>try</code> block costs almost nothing when no exception is raised. Raising one still builds a traceback and unwinds the stack. When the supposedly unusual case is in fact the common one, a plain check wins:</p><pre class="bg-light my-3"><code># KeyError raised on every miss
+try:
+    value = mapping[key]
+except KeyError:
+    value = default
+
+# A miss costs one extra lookup
+value = mapping.get(key, default)
+</code></pre><p>Exceptions remain the right tool for genuinely rare cases, where the happy path pays nothing. The mistake is using them for outcomes that happen half the time.</p><hr><h2 id="tip_94">94. Turn Deep Recursion into a Loop</h2><p>Every recursive call adds a frame to the interpreter stack. Deep recursion is slow frame by frame and stops outright at the recursion limit. An explicit stack walks the same tree with one frame:</p><pre class="bg-light my-3"><code>def walk_iterative(root):
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node is None:
+            continue
+        visit(node)
+        stack.append(node.right)
+        stack.append(node.left)
+</code></pre><p>The loop form also removes the ceiling: a stack on the heap goes far deeper than the call stack ever could.</p><hr><h2 id="tip_95">95. Check Small Optimizations with timeit</h2><p><code>cProfile</code> shows where a whole program spends its time. For one expression or one small function, <code>timeit</code> is the right tool: it runs the code many times with the garbage collector paused and reports the best run:</p><pre class="bg-light my-3"><code>import timeit
+
+join_stmt = '"-".join(str(n) for n in range(100))'
+plus_stmt = 's = ""\nfor n in range(100): s += str(n) + "-"'
+
+print("join:", timeit.timeit(join_stmt, number=1_000))
+print("plus: ", timeit.timeit(plus_stmt, number=1_000))
+</code></pre><p>A one-minute measurement before and after a change prevents optimizing by feel, and guessing at speed is a reliable way to be surprised.</p><hr><h2 id="tip_96">96. Catch Memory Regressions in Unit Tests</h2><p>Memory budgets hold only when something enforces them. A unit test can compare tracemalloc snapshots around the code under test and fail when memory grows past a limit:</p><pre class="bg-light my-3"><code>import tracemalloc
+import unittest
+
+class MemoryTest(unittest.TestCase):
+    def setUp(self):
+        tracemalloc.start()
+        self.baseline = tracemalloc.take_snapshot()
+
+    def tearDown(self):
+        current = tracemalloc.take_snapshot()
+        diffs = current.compare_to(self.baseline, "lineno")
+        growth = sum(s.size_diff for s in diffs if s.size_diff > 0)
+        self.assertLess(growth, 1024 * 100, "Memory grew unexpectedly")
+        tracemalloc.stop()
+
+    def test_process(self):
+        data = [i for i in range(100_000)]
+        self.assertEqual(len(data), 100_000)
+
+if __name__ == "__main__":
+    unittest.main()
+</code></pre><p>A threshold in the hundreds of kilobytes filters out ordinary noise while still catching a leak that returns megabytes. The check runs with the rest of the suite, so a regression surfaces before it ships.</p><hr><h2 id="tip_97">97. Overwrite Files Atomically with os.replace()</h2><p>Writing directly over a live file destroys it if the process dies mid-write. The safe pattern writes a temporary file first and swaps it in:</p><pre class="bg-light my-3"><code>import os
+import tempfile
+
+with tempfile.NamedTemporaryFile(dir="/data", delete=False) as tmp:
+    tmp.write(payload)
+    tmp.flush()
+    os.fsync(tmp.fileno())
+
+os.replace(tmp.name, "/data/report.json")
+</code></pre><p><code>os.replace()</code> swaps the file in one step on every platform: a reader sees either the old file or the new one, never a half-written mixture. On Windows <code>os.rename()</code> refuses to overwrite; <code>os.replace()</code> never does.</p><hr><h2 id="python_314_315">Performance Features in Python 3.14 and 3.15</h2><h2 id="tip_98">98. Keep Python Itself Up to Date</h2><p>Before tuning any code, look at the version it runs on. The CPython team ships real speedups release after release: Python 3.11 alone made many programs 10-60% faster, and every later release kept adding gains.</p><p>An upgrade regularly beats days of code-level work, and it costs almost nothing to try. The free-threaded build and lazy imports in the two tips below arrived exactly this way: they came with the interpreter and needed no rewrite of application code.</p><hr><h2 id="tip_99">99. Try the Free-Threaded Build for CPU-Bound Multithreading</h2><p>In the standard build, threads do not help with CPU-heavy work because of the Global Interpreter Lock (GIL): only one thread can run Python code at a time. Python 3.14 offers a way out. The free-threaded build, a separate interpreter with the GIL disabled, is now officially supported (PEP 779). It installs next to the normal interpreter as <code>python3.14t</code> or <code>python3.15t</code>.</p><p>Without the GIL, several threads can run Python code at the same time on different CPU cores. For CPU-bound tasks, plain threads become a real alternative to multiprocessing:</p><pre class="bg-light my-3"><code>import sys
+from concurrent.futures import ThreadPoolExecutor
+
+def heavy(n):
+    return sum(i * i for i in range(n))
+
+print(sys._is_gil_enabled())  # False in the free-threaded build
+
+with ThreadPoolExecutor() as pool:
+    results = list(pool.map(heavy, [5_000_000] * 8))
+</code></pre><p>This build is not a free win. Single-threaded code runs about 5-10% slower than on the standard interpreter, depending on the platform and the compiler. The bigger risk is C extensions. An extension that has not been prepared for free-threading can switch the GIL back on, and the parallelism is gone. Check what you actually got with <code>sys._is_gil_enabled()</code>, which returns <code>False</code> when the GIL is off. The environment variable <code>PYTHON_GIL=0</code> keeps the GIL disabled even if an extension requests it, but set it only after making sure the extension is safe without the lock.</p><p>Python 3.15 lowered the entry bar a bit. The official macOS installers now include the free-threaded build, and the interpreter now uses the mimalloc allocator for raw memory, which is faster on this build.</p><hr><h2 id="tip_100">100. Use Lazy Imports to Speed Up Startup</h2><p>When Python imports a module, it has to find the file, read it, compile it to bytecode, and run its top-level code. A large application can spend seconds on this at startup, even when many of the imported modules are never used in that run. The usual fixes are moving imports inside functions or loading modules by hand with <code>importlib</code>. Both work, but both scatter loading logic across the codebase.</p><p>Python 3.15 added another option: the <code>lazy</code> keyword (PEP 810). A lazy import does not load the module right away. Python creates a small proxy object instead and loads the real module the first time you use the name:</p><pre class="bg-light my-3"><code>lazy import json
+lazy from pathlib import Path
+
+print("Starting up...")  # json and pathlib are not fully imported yet
+
+data = json.loads('{"key": "value"}')  # json is fully imported here
+p = Path(".")  # pathlib is fully imported here
+</code></pre><p>You can also turn lazy imports on for a whole program without touching the code. Set the environment variable <code>PYTHON_LAZY_IMPORTS</code> to <code>all</code>, or pass <code>-X lazy_imports=all</code> on the command line. When you need finer control, <code>sys.set_lazy_imports_filter()</code> takes a function that decides module by module which imports stay lazy.</p><p>There are restrictions. The <code>lazy</code> keyword works only at module level: inside a function or a class body it raises a <code>SyntaxError</code>, and star imports cannot be lazy at all. Also, if a lazily imported module fails to load, the error appears at first use rather than at import time, so a missing dependency may surface later than you expect.</p><br><br></div>
 <div class="col-sm-4"><div class="card"><div class="card-header">See also</div><div class="card-body"><div class="list-group"><a class="list-group-item list-group-item-action active" href="/python_optimization.html">Top 100 Python Optimization Tips and Tricks</a><a class="list-group-item list-group-item-action" href="/virtual_environment.html">How to create a Virtual Environment in Python</a></div></div></div></div>
 </div></div> <!--end .container-fluid --><section>
 <footer class="text-white text-center" style="background-color: #0a4275;">
