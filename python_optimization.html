@@ -686,13 +686,13 @@ worst = min(records, key=lambda r: r.score)
 
 upper = [w.upper() for w in words]   # loop runs in Python
 upper = list(map(str.upper, words))  # loop runs in C
-</code></pre><p>The gain holds only while the per-item work is a plain built-in. As soon as the body calls a function of your own, a comprehension is usually just as fast, and often clearer. As with every tip in this article, a quick <code>timeit</code> check (tip 94) settles the question for your data.</p><hr><h2 id="everyday_tools">More Everyday Tools</h2><h2 id="tip_89">89. Keep Sorted Data Sorted with bisect</h2><p>Once a list is sorted, calling <code>sort()</code> after every insertion throws away the work already done. The bisect module finds an insertion point with a binary search, and <code>insort()</code> inserts the item there:</p><pre class="bg-light my-3"><code>import bisect
+</code></pre><p>The gain holds only while the per-item work is a plain built-in. As soon as the body calls a function of your own, a comprehension is usually just as fast, and often clearer. As with every tip in this article, a quick <code>timeit</code> check (tip 94) settles the question for your data.</p><hr><h2 id="everyday_tools">More Everyday Tools</h2><h2 class="manual" id="tip_89">89. Use bisect to Insert Items into a Sorted List</h2><p>If you need to keep a list sorted as new items arrive, avoid sorting the entire list after every insertion. The <code>bisect</code> module finds the correct position using binary search, and <code>insort()</code> inserts the item there.</p><pre class="bg-light my-3"><code>import bisect
 
 scores = [10, 20, 30, 40]
 
 bisect.insort(scores, 25)
-print(bisect.bisect_left(scores, 25))  # 2
-</code></pre><p>The search costs O(log n). The insertion still shifts the tail of the list, so the win is largest when lookups outnumber insertions.</p><hr><h2 id="tip_90">90. Use heapq to Find Top Items Without Sorting Everything</h2><p>If you need only a few of the largest or smallest items, sorting the entire collection wastes time and memory. The <code>heapq.nlargest()</code> and <code>heapq.nsmallest()</code> functions can find the required items without fully sorting the input.</p><pre class="bg-light my-3"><code>import heapq
+print(scores)  # [10, 20, 25, 30, 40]
+</code></pre><p>Finding the insertion position takes O(log n) time, but inserting the item still takes O(n) because the elements after it must be shifted. This approach is useful when you need to keep a list sorted and perform relatively few insertions.</p><hr><h2 id="tip_90">90. Use heapq to Find Top Items Without Sorting Everything</h2><p>If you need only a few of the largest or smallest items, sorting the entire collection wastes time and memory. The <code>heapq.nlargest()</code> and <code>heapq.nsmallest()</code> functions can find the required items without fully sorting the input.</p><pre class="bg-light my-3"><code>import heapq
 
 scores = [12, 95, 34, 87, 56, 99, 23, 78]
 

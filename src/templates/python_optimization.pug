@@ -1686,9 +1686,9 @@ block content
 
             h2(id='everyday_tools') More Everyday Tools
 
-            h2(id='tip_89') 89. Keep Sorted Data Sorted with bisect
+            h2(id='tip_89', class='manual') 89. Use bisect to Insert Items into a Sorted List
 
-            p Once a list is sorted, calling <code>sort()</code> after every insertion throws away the work already done. The bisect module finds an insertion point with a binary search, and <code>insort()</code> inserts the item there:
+            p If you need to keep a list sorted as new items arrive, avoid sorting the entire list after every insertion. The <code>bisect</code> module finds the correct position using binary search, and <code>insort()</code> inserts the item there.
 
             pre(class="bg-light my-3")
                 code. 
@@ -1697,9 +1697,9 @@ block content
                     scores = [10, 20, 30, 40]
 
                     bisect.insort(scores, 25)
-                    print(bisect.bisect_left(scores, 25))  # 2
+                    print(scores)  # [10, 20, 25, 30, 40]
 
-            p The search costs O(log n). The insertion still shifts the tail of the list, so the win is largest when lookups outnumber insertions.
+            p Finding the insertion position takes O(log n) time, but inserting the item still takes O(n) because the elements after it must be shifted. This approach is useful when you need to keep a list sorted and perform relatively few insertions.
 
             hr
 
