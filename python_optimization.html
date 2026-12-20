@@ -212,7 +212,92 @@ df["price"][df["price"] < 0] = 0
 
 # Use
 df.loc[df["price"] < 0, "price"] = 0
-</code></pre><p>This makes it clear that you are modifying the original DataFrame and avoids chained-assignment problems.</p><br><br></div>
+</code></pre><p>This makes it clear that you are modifying the original DataFrame and avoids chained-assignment problems.</p><hr><h2 id="tip_36">36. Iterate Over File Objects Instead of Loading All Lines</h2><p>When you need to process a file line by line, iterate over the file object directly. Python reads the data in manageable chunks, so you don't need to load the entire file into memory.</p><pre class="bg-light my-3"><code>with open("large_file.txt", "r", encoding="utf-8") as f:
+    for line in f:
+        process(line)
+</code></pre><p>Methods like <code>readlines()</code> and <code>read().splitlines()</code> load all lines into memory at once. For large files, this can use much more memory than direct iteration.</p><hr><h2 id="tip_37">37. Use mmap for Random Access to Large Files</h2><p>The <code>mmap</code> module maps a file into memory, allowing you to access parts of it without reading the entire file into a Python object first. This can be useful when you need to jump between different positions in a large file.</p><pre class="bg-light my-3"><code>import mmap
+
+with open("large_file.bin", "rb") as f:
+    if f.seek(0, 2) == 0:
+        raise ValueError("Cannot map an empty file")
+
+    f.seek(0)
+
+    with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as mm:
+        data = mm[1_000_000:1_001_000]
+        process(data)
+</code></pre><p>Memory mapping does not remove the need to read data from storage. It is most useful when you access selected parts of a file, especially at different positions. For simple sequential reading, it may offer little or no speed advantage.</p><hr><h2 id="tip_38">38. Use memoryview for Zero-Copy Access to mmap Data</h2><p>A slice of an <code>mmap</code> object creates a new <code>bytes</code> object and copies the requested data. If you only need to access the data, use <code>memoryview</code> instead. It creates a view of the existing memory without copying it.</p><pre class="bg-light my-3"><code>import mmap
+import os
+
+path = "large_file.bin"
+
+if os.path.getsize(path) == 0:
+    raise ValueError("Cannot map an empty file")
+
+with open(path, "rb") as f:
+    with mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as mm:
+        view = memoryview(mm)
+        try:
+            for offset in offsets:
+                chunk = view[offset:offset + 4096]
+                try:
+                    process(chunk)
+                finally:
+                    chunk.release()
+        finally:
+            view.release()
+</code></pre><p>Release all memory views before closing the mapping. Otherwise, <code>mmap.close()</code> may raise a <code>BufferError</code>.</p><hr><h2 id="tip_39">39. Reuse a Buffer with readinto()</h2><p>The usual <code>read()</code> method creates a new <code>bytes</code> object for every read. If you read a file in a loop, these repeated allocations can add overhead. <code>readinto()</code> fills an existing buffer instead, allowing you to reuse the same memory.</p><pre class="bg-light my-3"><code>buffer = bytearray(1024 * 1024)
+
+with open("large_file.bin", "rb") as f:
+    while size := f.readinto(buffer):
+        view = memoryview(buffer)[:size]
+        try:
+            process(view)
+        finally:
+            view.release()
+</code></pre><p>This can reduce memory allocations and may improve performance when processing large files in chunks. Make sure <code>process()</code> has finished using the data before the next read, because the buffer will be overwritten.</p><hr><h2 id="tip_40">40. Don't Tune File Buffering Blindly</h2><p>Python file objects already use buffering by default. Increasing the buffer size does not automatically make file operations faster, and the best setting depends on how the file is accessed.</p><pre class="bg-light my-3"><code># Default buffering
+with open("large_file.bin", "rb") as f:
+    data = f.read(1024 * 1024)
+
+# Custom buffer size
+with open("large_file.bin", "rb", buffering=1024 * 1024) as f:
+    data = f.read(1024 * 1024)
+</code></pre><p>The size passed to <code>read()</code> controls how much data the call requests. It is not the same as the file object's internal buffer size. Large reads may bypass that buffer, so changing <code>buffering</code> may have no effect. Measure both versions with your actual workload before changing the default.</p><hr><h2 id="tip_41">41. Use shutil.copyfile() to Copy Files</h2><p>For ordinary file copying, use <code>shutil.copyfile()</code> instead of writing your own loop. It is simple and can use efficient copy operations provided by the operating system.</p><pre class="bg-light my-3"><code>import shutil
+
+shutil.copyfile("source.bin", "destination.bin")
+</code></pre><p>The performance depends on the operating system and file system, so it is not guaranteed to be faster in every situation. Still, it is usually the better starting point than implementing file copying yourself.</p><hr><h2 id="tip_42">42. Avoid print() and Frequent flush() Calls When Writing Files</h2><p>File objects buffer writes by default, so you usually don't need to flush the buffer after every line. Calling <code>print()</code> repeatedly or forcing a flush can add unnecessary overhead.</p><pre class="bg-light my-3"><code>with open("output.txt", "w", encoding="utf-8") as f:
+    for line in data_stream():
+        f.write(line + "\n")
+</code></pre><p>Use <code>flush()</code> when you need the data to be passed from Python's buffer to the operating system before the file is closed. Avoid calling it after every write unless your application needs that behavior.</p><hr><h2 id="tip_43">43. Use Large Chunks with Asynchronous File I/O</h2><p>Libraries such as <code>aiofiles</code> let you work with files from an <code>asyncio</code> application without blocking the event loop during each file operation. However, they usually run ordinary blocking file operations in a thread pool. This adds overhead, especially when every small read requires a separate <code>await</code>.</p><p>Reading larger chunks reduces the number of operations:</p><pre class="bg-light my-3"><code>import asyncio
+import aiofiles
+
+async def read_file(filename):
+    async with aiofiles.open(filename, "rb") as f:
+        while chunk := await f.read(1024 * 1024):
+            process(chunk)
+
+asyncio.run(read_file("large_file.bin"))
+</code></pre><p>This approach is useful when file access needs to coexist with other asynchronous tasks. It does not make a single file read inherently faster than normal synchronous I/O. Keep the processing of each chunk short, or move CPU-heavy work out of the event loop.</p><hr><h2 id="tip_44">44. Keep CPU-Bound Work Out of the Event Loop</h2><p>An <code>asyncio</code> event loop can run many tasks, but only when they give control back by reaching an <code>await</code>. A long calculation written in ordinary Python code blocks the loop and prevents other tasks from running.</p><p>For CPU-heavy work, you can use a process pool to run calculations in separate processes:</p><pre class="bg-light my-3"><code>import asyncio
+from concurrent.futures import ProcessPoolExecutor
+
+def calculate():
+    return sum(x * x for x in range(10_000_000))
+
+async def main():
+    loop = asyncio.get_running_loop()
+
+    with ProcessPoolExecutor() as pool:
+        result = await loop.run_in_executor(pool, calculate)
+
+    print(result)
+
+if __name__ == "__main__":
+    asyncio.run(main())
+</code></pre><p>Processes can run Python code on multiple CPU cores. Threads are often a better fit for blocking I/O, but they usually do not speed up CPU-heavy Python code because of the Global Interpreter Lock (GIL).</p><hr><h2 id="tip_45">45. Set the Compression Level Explicitly</h2><p>Compression level affects the balance between processing time and file size. Higher levels usually take more CPU time and may produce only slightly smaller files.</p><p>When using <code>gzip</code>, set the level explicitly if you want predictable behavior across Python versions:</p><pre class="bg-light my-3"><code>import gzip
+
+with gzip.open("data.txt.gz", "wt", compresslevel=6) as f:
+    f.write("Some text data")
+</code></pre><p>Test a few levels with representative data. A lower level may be a better choice when compression speed matters, while a higher level may make sense when saving storage space is more important.</p><br><br></div>
 <div class="col-sm-4"><div class="card"><div class="card-header">See also</div><div class="card-body"><div class="list-group"><a class="list-group-item list-group-item-action active" href="/python_optimization.html">Top 100 Python Optimization Tips and Tricks</a><a class="list-group-item list-group-item-action" href="/virtual_environment.html">How to create a Virtual Environment in Python</a></div></div></div></div>
 </div></div> <!--end .container-fluid --><section>
 <footer class="text-white text-center" style="background-color: #0a4275;">
